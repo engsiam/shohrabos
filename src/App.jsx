@@ -900,6 +900,9 @@ function AppWindow({ win, dark, accent, onFocus, onClose, onPatch, children }) {
   const meta = APPS[win.app]
   const dragRef = useRef(null)
   const [snapHover, setSnapHover] = useState(false)
+  const snapTimer = useRef(null)
+  const openSnap = () => { clearTimeout(snapTimer.current); setSnapHover(true) }
+  const closeSnapSoon = () => { clearTimeout(snapTimer.current); snapTimer.current = setTimeout(() => setSnapHover(false), 350) }
   if (win.min) return null
 
   const startDrag = (e) => {
@@ -1003,12 +1006,13 @@ function AppWindow({ win, dark, accent, onFocus, onClose, onPatch, children }) {
           <button aria-label="Minimize" onClick={() => onPatch({ min: true })} className={`grid w-12 place-items-center ${dark ? 'hover:bg-white/12' : 'hover:bg-black/8'}`}>
             <Minus size={16} />
           </button>
-          <div className="relative" onMouseEnter={() => setSnapHover(true)} onMouseLeave={() => setSnapHover(false)}>
+          <div className="relative" onMouseEnter={openSnap} onMouseLeave={closeSnapSoon}>
             <button aria-label="Maximize" onClick={() => onPatch({ max: !win.max })} className={`grid h-full w-12 place-items-center ${dark ? 'hover:bg-white/12' : 'hover:bg-black/8'}`}>
               <Square size={13} />
             </button>
             {snapHover && !win.max && (
-              <div className={`panel-shadow anim-fade absolute right-0 top-full z-50 mt-1.5 grid w-[318px] grid-cols-3 gap-x-4 gap-y-3.5 rounded-lg p-4 ${dark ? 'acrylic-dark' : 'acrylic-light'}`}>
+              <div className="absolute right-0 top-full z-50 pt-1.5">
+              <div className={`panel-shadow anim-fade grid w-[318px] grid-cols-3 gap-x-4 gap-y-3.5 rounded-lg p-4 ${dark ? 'acrylic-dark' : 'acrylic-light'}`}>
                 {snapLayouts.map((layout, li) => (
                   <div key={li} className={`relative h-[52px] overflow-hidden rounded-[5px] ring-1 ${dark ? 'ring-white/25' : 'ring-black/25'}`}>
                     {layout.map((zone) => (
@@ -1026,6 +1030,7 @@ function AppWindow({ win, dark, accent, onFocus, onClose, onPatch, children }) {
                     ))}
                   </div>
                 ))}
+              </div>
               </div>
             )}
           </div>
