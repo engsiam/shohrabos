@@ -10,6 +10,7 @@ import {
   FileCode, GitBranch, RefreshCw, Eye, List, MessageSquare, ChevronDown,
   Calculator, Image as ImageIcon, Paintbrush, StickyNote, Eraser, Scissors,
   Copy, Clipboard, Pencil, Share2, ArrowUpDown, Camera, Circle as CircleIcon, PaintBucket, Plus,
+  Maximize2, Minimize2,
 } from 'lucide-react'
 
 const LINKS = {
@@ -341,6 +342,18 @@ export default function App() {
     localStorage.setItem('shohrabos-accent', accent)
   }, [accent])
   const [brightness, setBrightness] = useState(100)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  useEffect(() => {
+    const onFs = () => setIsFullscreen(!!document.fullscreenElement)
+    document.addEventListener('fullscreenchange', onFs)
+    return () => document.removeEventListener('fullscreenchange', onFs)
+  }, [])
+  const toggleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+    } catch { /* browser refused (e.g. iframe without permission) */ }
+  }
   const [panel, setPanel] = useState(params.get('panel') || null)
   const [windows, setWindows] = useState([])
   const [selectedIcon, setSelectedIcon] = useState(null)
@@ -532,6 +545,14 @@ export default function App() {
           )}
         </div>
         <div className="absolute bottom-5 right-6 z-10 flex items-center gap-4 text-white drop-shadow">
+          <button
+            aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
+            title={isFullscreen ? 'Exit full screen (Esc)' : 'Full screen'}
+            onClick={(e) => { e.stopPropagation(); toggleFullscreen() }}
+            className="rounded-md p-1.5 transition hover:bg-white/20"
+          >
+            {isFullscreen ? <Minimize2 size={19} /> : <Maximize2 size={19} />}
+          </button>
           <Wifi size={19} /><Volume2 size={19} /><BatteryMedium size={22} />
         </div>
         <div className="absolute bottom-5 left-6 z-10 hidden text-xs text-white/85 drop-shadow sm:block">
@@ -668,6 +689,9 @@ export default function App() {
           <button onClick={() => { setTaskbarMenu(null); openApp('settings', { payload: 'Personalization' }) }} className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-left ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}>
             <Settings size={16} className="opacity-80" /> Taskbar settings
           </button>
+          <button onClick={() => { setTaskbarMenu(null); toggleFullscreen() }} className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-left ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}>
+            {isFullscreen ? <Minimize2 size={16} className="opacity-80" /> : <Maximize2 size={16} className="opacity-80" />} {isFullscreen ? 'Exit full screen' : 'Full screen'}
+          </button>
           <button
             onClick={() => {
               setTaskbarMenu(null)
@@ -703,6 +727,7 @@ export default function App() {
             { label: 'Sort by', icon: List, sub: 'sort' },
             { label: 'Refresh', icon: RefreshCw, action: () => { setRefreshKey((k) => k + 1); setContextMenu(null); setToast(true); setTimeout(() => setToast(false), 3500) } },
             { label: 'New folder', icon: Folder, action: () => { setDesktopFolders((f) => [...f, f.length ? `New folder (${f.length + 1})` : 'New folder']); setContextMenu(null) } },
+            { label: isFullscreen ? 'Exit full screen' : 'Full screen', icon: isFullscreen ? Minimize2 : Maximize2, action: () => { setContextMenu(null); toggleFullscreen() } },
             { label: 'Display settings', icon: Monitor, action: () => openApp('settings', { payload: 'System' }) },
             { label: 'Personalize', icon: Palette, action: () => openApp('settings', { payload: 'Personalization' }) },
           ].map((item, i) => (
@@ -825,6 +850,14 @@ export default function App() {
 
         <div className="ml-auto flex items-center gap-0.5">
           <button
+            onClick={(e) => { e.stopPropagation(); toggleFullscreen() }}
+            className={`rounded-md p-2 ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'} ${isFullscreen ? (dark ? 'bg-white/12' : 'bg-black/8') : ''}`}
+            title={isFullscreen ? 'Exit full screen (Esc)' : 'Full screen'}
+            aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
+          >
+            {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+          </button>
+          <button
             onClick={(e) => { e.stopPropagation(); setPanel(panel === 'hidden' ? null : 'hidden') }}
             className={`hidden rounded-md p-2 sm:block ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'} ${panel === 'hidden' ? (dark ? 'bg-white/12' : 'bg-black/8') : ''}`}
             title="Show hidden icons" aria-label="Show hidden icons"
@@ -902,7 +935,7 @@ function AppWindow({ win, dark, accent, onFocus, onClose, onPatch, children }) {
   const [snapHover, setSnapHover] = useState(false)
   const snapTimer = useRef(null)
   const openSnap = () => { clearTimeout(snapTimer.current); setSnapHover(true) }
-  const closeSnapSoon = () => { clearTimeout(snapTimer.current); snapTimer.current = setTimeout(() => setSnapHover(false), 350) }
+  const closeSnapSoon = () => { clearTimeout(snapTimer.current); snapTimer.current = setTimeout(() => setSnapHover(false), 700) }
   if (win.min) return null
 
   const startDrag = (e) => {
