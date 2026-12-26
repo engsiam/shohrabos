@@ -404,7 +404,7 @@ export default function App() {
   useEffect(() => {
     const onKey = (e) => {
       if (locked) {
-        if (e.key === 'Enter' || e.key === ' ') signIn()
+        if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('button')) signIn()
         return
       }
       if (e.key === 'Escape') { setPanel(null); setContextMenu(null); setAltTab(false) }
@@ -544,15 +544,16 @@ export default function App() {
             </div>
           )}
         </div>
+        <button
+          aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
+          title={isFullscreen ? 'Exit full screen (Esc)' : 'Full screen'}
+          onClick={(e) => { e.stopPropagation(); toggleFullscreen() }}
+          className="absolute right-6 top-6 z-10 flex items-center gap-2 rounded-full bg-black/30 px-4 py-2 text-[13px] font-medium text-white shadow-xl backdrop-blur-xl ring-1 ring-white/30 transition hover:bg-black/45"
+        >
+          {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+          {isFullscreen ? 'Exit full screen' : 'Full screen'}
+        </button>
         <div className="absolute bottom-5 right-6 z-10 flex items-center gap-4 text-white drop-shadow">
-          <button
-            aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
-            title={isFullscreen ? 'Exit full screen (Esc)' : 'Full screen'}
-            onClick={(e) => { e.stopPropagation(); toggleFullscreen() }}
-            className="rounded-md p-1.5 transition hover:bg-white/20"
-          >
-            {isFullscreen ? <Minimize2 size={19} /> : <Maximize2 size={19} />}
-          </button>
           <Wifi size={19} /><Volume2 size={19} /><BatteryMedium size={22} />
         </div>
         <div className="absolute bottom-5 left-6 z-10 hidden text-xs text-white/85 drop-shadow sm:block">
@@ -663,7 +664,7 @@ export default function App() {
 
       {/* Panels */}
       {panel === 'start' && (
-        <StartMenu dark={dark} openApp={openApp} onSearch={() => setPanel('search')} onPower={(action) => {
+        <StartMenu dark={dark} openApp={openApp} onSearch={() => setPanel('search')} isFullscreen={isFullscreen} onFullscreen={toggleFullscreen} onPower={(action) => {
           setPanel(null)
           if (action === 'lock') setLocked(true)
           else if (action === 'sleep') setPowerState('sleep')
@@ -1142,7 +1143,7 @@ function PanelShell({ dark, className = '', children, anim = 'anim-panel-up' }) 
   )
 }
 
-function StartMenu({ dark, openApp, onSearch, onPower }) {
+function StartMenu({ dark, openApp, onSearch, onPower, isFullscreen, onFullscreen }) {
   const [view, setView] = useState('pinned')
   const [powerMenu, setPowerMenu] = useState(false)
   const pinned = ['edge', 'explorer', 'store', 'settings', 'about', 'projects', 'vscode', 'terminal', 'copilot', 'mail', 'photos', 'calculator', 'notepad', 'paint', 'clock', 'experience', 'resume', 'recycle']
@@ -1203,7 +1204,16 @@ function StartMenu({ dark, openApp, onSearch, onPower }) {
           <img src="/shohrab.jpg" alt="" className="h-9 w-9 rounded-full object-cover" />
           <span className="text-[13px] font-medium">Md. Shohrab Hossain</span>
         </button>
-        <div className="relative">
+        <div className="relative flex items-center gap-1">
+          <button
+            onClick={onFullscreen}
+            title={isFullscreen ? 'Exit full screen (Esc)' : 'Full screen'}
+            aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
+            className={`flex items-center gap-2 rounded-md px-3 py-2.5 text-[13px] font-medium ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}
+          >
+            {isFullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
+            {isFullscreen ? 'Exit full screen' : 'Full screen'}
+          </button>
           <button onClick={() => setPowerMenu(!powerMenu)} title="Power" aria-label="Power" className={`rounded-md p-2.5 ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}>
             <Power size={18} />
           </button>
