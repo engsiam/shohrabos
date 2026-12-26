@@ -111,3 +111,27 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
   .taskbar-dark { background: rgba(26, 26, 30, .9); }
   .taskbar-light { background: rgba(238, 238, 238, .92); }
 }
+
+/* v1.4 Mac mode */
+.mac-mode { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Arial, sans-serif; }
+.mac-mode .app-window { border-radius: 12px; }
+@media (max-width: 700px) {
+  .mac-mode .app-window { top: 34px !important; height: calc(100dvh - 124px) !important; }
+}
+
+/* Recruiter reveal animations */
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.8,.25,1); }
+.reveal.revealed { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
+/* Copilot typing dots */
+.typing-dot { width: 7px; height: 7px; border-radius: 9999px; background: currentColor; opacity: .35; animation: typingBounce 1s infinite ease-in-out; }
+@keyframes typingBounce { 0%, 100% { transform: translateY(0); opacity: .3; } 50% { transform: translateY(-4px); opacity: .9; } }
+
+/* Print: recruiter résumé */
+@media print {
+  html, body, #root { height: auto; overflow: visible; }
+  .no-print { display: none !important; }
+  .recruiter-root { height: auto !important; overflow: visible !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+}

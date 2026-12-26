@@ -1,7 +1,7 @@
 # ShohrabOS — Windows 11 Portfolio
 
 A portfolio that feels like running Windows 11. Lock screen, desktop, Start menu,
-taskbar, draggable/snap windows and **21 fully working apps** — built with
+taskbar, draggable/snap windows and **23 fully working apps** — built with
 React + Tailwind CSS by **Md. Shohrab Hossain** (INFINISOFT TECHNOLOGY).
 
 **Live:** https://shohrabos.netlify.app
@@ -39,7 +39,29 @@ React + Tailwind CSS by **Md. Shohrab Hossain** (INFINISOFT TECHNOLOGY).
   (OpenStreetMap), Windows Update page, one-click theme packs, live GitHub
   stats + QR share, Aero shake, corner snapping, a Terminal `bsod` easter
   egg, and PWA install with offline shell.
-- Verified with **72 Playwright functional tests**, zero console errors.
+- **v1.4 — two operating systems, one portfolio**
+  - **30-second recruiter portfolio** (`?mode=recruiter`, lock-screen /
+    Start / welcome-card buttons): premium one-page portfolio with hero,
+    proof points, skills, 8 projects, services + prices, experience,
+    contact CTAs, QR and print-friendly résumé; dark/light follows your PC.
+  - **Mac mode** (`?mode=mac`, Settings → Personalization, Start footer):
+    menu bar with working Apple/File/Edit/View/Window/Help menus,
+    Spotlight, Control Center, magnifying Dock with running dots,
+    Launchpad, traffic-light windows, Finder — every app still works.
+  - **Deep links**: `?app=projects` (combine with `&mode=mac`) opens that
+    app after sign-in; every window titlebar has a share icon copying its
+    deep link.
+  - **Achievements** (15 trophies, toast on unlock, progress cabinet) and
+    a **Guestbook** sticky-note wall (notes persist on the visitor's
+    device — honestly labelled, no fake shared data).
+  - **Real AI Copilot**: answers portfolio questions via the free
+    Pollinations text API with Shohrab's facts as context, typing
+    indicator, action buttons, and seamless rule-based fallback offline.
+  - **Privacy-friendly analytics**: app opens / feature use counted only
+    in the visitor's localStorage (Settings → Privacy & analytics chart,
+    clear button); events also go to `window.dataLayer` /
+    `window.shohrabTrack` (gtag-ready) — no external tracker is loaded.
+- Verified with **82 Playwright functional tests**, zero console errors.
 
 ![Snap Layouts](docs/snap-layouts.png)
 
@@ -63,6 +85,6 @@ Static site — `netlify.toml` is included (build `npm run build`, publish
 - LinkedIn: https://www.linkedin.com/in/md-shohrab-hossain-dev
 - GitHub: https://github.com/engsiam
 
-© 2026 Md. Shohrab Hossain · INFINISOFT TECHNOLOGY. Portfolio Edition v1.3.
+© 2026 Md. Shohrab Hossain · INFINISOFT TECHNOLOGY. Portfolio Edition v1.4.
 Windows is a trademark of Microsoft; this is an original recreation for
 portfolio purposes and is not affiliated with Microsoft.
