@@ -10,7 +10,8 @@ import {
   FileCode, GitBranch, RefreshCw, Eye, List, MessageSquare, ChevronDown,
   Calculator, Image as ImageIcon, Paintbrush, StickyNote, Eraser, Scissors,
   Copy, Clipboard, Pencil, Share2, ArrowUpDown, Camera, Circle as CircleIcon, PaintBucket, Plus,
-  Maximize2, Minimize2,
+  Maximize2, Minimize2, Bomb, VolumeX, Sunset, Smile, Keyboard, Play, DownloadCloud,
+  Flag, Timer, QrCode, Volume1,
 } from 'lucide-react'
 
 const LINKS = {
@@ -58,6 +59,8 @@ const APPS = {
   photos: { title: 'Photos', sub: 'Gallery', icon: ImageIcon, grad: 'from-cyan-400 to-violet-600', w: 940, h: 620 },
   clock: { title: 'Clock', sub: 'World clock', icon: Clock, grad: 'from-zinc-700 to-zinc-900', w: 860, h: 560 },
   taskmgr: { title: 'Task Manager', sub: 'Processes', icon: LayoutDashboard, grad: 'from-sky-500 to-blue-700', w: 820, h: 560 },
+  minesweeper: { title: 'Minesweeper', sub: 'Classic game', icon: Bomb, grad: 'from-zinc-600 to-zinc-900', w: 520, h: 640 },
+  maps: { title: 'Maps', sub: 'Dhaka · Bangladesh', icon: MapPin, grad: 'from-emerald-400 to-teal-600', w: 920, h: 620 },
 }
 
 const WALLPAPERS = [
@@ -204,11 +207,15 @@ function AppGlyph({ app, size = 40 }) {
   }
   if (app === 'calculator') {
     return (
-      <div style={box} className="grid grid-cols-3 content-center gap-[8%] rounded-[18%] bg-zinc-800 p-[16%] shadow-md ring-1 ring-white/20">
-        {['#f3f3f3','#f3f3f3','#f3f3f3','#f3f3f3','#f3f3f3','#4cc2ff','#f3f3f3','#f3f3f3','#f3f3f3'].map((c, i) => (
-          <span key={i} className="aspect-square rounded-[3px]" style={{ background: c }} />
-        ))}
-      </div>
+      <svg style={box} viewBox="0 0 100 100" aria-hidden="true" className="drop-shadow-md">
+        <rect x="14" y="6" width="72" height="88" rx="10" fill="#27272a" />
+        <rect x="22" y="14" width="56" height="20" rx="4" fill="#e0f2fe" />
+        <rect x="58" y="20" width="14" height="8" rx="2" fill="#0369a1" />
+        {[0, 1, 2].map((r) => [0, 1, 2, 3].map((c) => (
+          <rect key={`${r}-${c}`} x={22 + c * 15} y={42 + r * 15} width="11" height="11" rx="2.5"
+            fill={r === 2 && c === 3 ? '#4cc2ff' : '#e4e4e7'} />
+        )))}
+      </svg>
     )
   }
   if (app === 'notepad') {
@@ -249,6 +256,33 @@ function AppGlyph({ app, size = 40 }) {
       </svg>
     )
   }
+  if (app === 'minesweeper') {
+    return (
+      <svg style={box} viewBox="0 0 100 100" aria-hidden="true" className="drop-shadow-md">
+        <rect x="6" y="6" width="88" height="88" rx="14" fill="#3f3f46" />
+        <g fill="#e4e4e7">
+          <rect x="14" y="14" width="20" height="20" rx="3" opacity=".35" /><rect x="40" y="14" width="20" height="20" rx="3" opacity=".35" /><rect x="66" y="14" width="20" height="20" rx="3" opacity=".35" />
+          <rect x="14" y="40" width="20" height="20" rx="3" opacity=".35" /><rect x="66" y="40" width="20" height="20" rx="3" opacity=".35" />
+          <rect x="14" y="66" width="20" height="20" rx="3" opacity=".35" /><rect x="40" y="66" width="20" height="20" rx="3" opacity=".35" /><rect x="66" y="66" width="20" height="20" rx="3" opacity=".35" />
+        </g>
+        <circle cx="50" cy="50" r="13" fill="#18181b" />
+        <path d="M50 30v6M50 64v6M30 50h6M64 50h6M36 36l4 4M60 60l4 4M64 36l-4 4M40 60l-4 4" stroke="#18181b" strokeWidth="5" strokeLinecap="round" />
+        <circle cx="45" cy="45" r="3.5" fill="#fafafa" />
+      </svg>
+    )
+  }
+  if (app === 'maps') {
+    return (
+      <svg style={box} viewBox="0 0 100 100" aria-hidden="true" className="drop-shadow-md">
+        <rect x="6" y="6" width="88" height="88" rx="14" fill="#dcfce7" />
+        <path d="M6 38 C 30 30, 55 48, 94 34 L94 6 L6 6 Z" fill="#bbf7d0" />
+        <path d="M6 78 C 34 66, 60 84, 94 70 L94 94 L6 94 Z" fill="#a7f3d0" />
+        <path d="M14 94 C 30 64, 44 44, 86 14" fill="none" stroke="#fbbf24" strokeWidth="7" strokeLinecap="round" />
+        <path d="M50 22c10 0 17 7 17 16 0 12-17 28-17 28S33 50 33 38c0-9 7-16 17-16z" fill="#e81123" />
+        <circle cx="50" cy="38" r="6.5" fill="#ffffff" />
+      </svg>
+    )
+  }
   return (
     <div style={box} className={`grid place-items-center rounded-[22%] bg-gradient-to-br ${a.grad} shadow-md ring-1 ring-white/25`}>
       <Icon size={size * 0.56} className="text-white drop-shadow" strokeWidth={1.8} />
@@ -260,7 +294,7 @@ function Wallpaper({ index, dim = false }) {
   const wp = WALLPAPERS[index]
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ background: wp.base }}>
-      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <svg className="wallpaper-svg absolute inset-0 h-full w-full" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
           <filter id={`soft-${index}`} x="-40%" y="-40%" width="180%" height="180%">
             <feGaussianBlur stdDeviation="55" />
@@ -298,6 +332,57 @@ const fmtTime = (d) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: 
 const fmtDate = (d) => d.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' })
 const fmtLong = (d) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
 
+// ---- Sound FX (WebAudio synth, no audio files) ----
+let audioCtx = null
+const soundConfig = { enabled: true, volume: 65 }
+function playFx(kind) {
+  if (!soundConfig.enabled || soundConfig.volume <= 0) return
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)()
+    if (audioCtx.state === 'suspended') audioCtx.resume()
+    const t = audioCtx.currentTime
+    const master = audioCtx.createGain()
+    master.gain.value = (soundConfig.volume / 100) * 0.16
+    master.connect(audioCtx.destination)
+    const tone = (freq, start, dur, type = 'sine', gain = 1) => {
+      const osc = audioCtx.createOscillator()
+      const g = audioCtx.createGain()
+      osc.type = type
+      osc.frequency.setValueAtTime(freq, t + start)
+      g.gain.setValueAtTime(0, t + start)
+      g.gain.linearRampToValueAtTime(gain, t + start + 0.012)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + start + dur)
+      osc.connect(g); g.connect(master)
+      osc.start(t + start); osc.stop(t + start + dur + 0.05)
+    }
+    if (kind === 'signin') { tone(523.25, 0, 0.5); tone(659.25, 0.12, 0.5); tone(783.99, 0.24, 0.7); tone(1046.5, 0.36, 0.9, 'sine', 0.7) }
+    else if (kind === 'open') { tone(660, 0, 0.14, 'sine', 0.6); tone(880, 0.05, 0.16, 'sine', 0.5) }
+    else if (kind === 'close') { tone(520, 0, 0.14, 'sine', 0.5); tone(380, 0.05, 0.16, 'sine', 0.45) }
+    else if (kind === 'snap') { tone(440, 0, 0.1, 'triangle', 0.8); tone(880, 0.06, 0.18, 'triangle', 0.7) }
+    else if (kind === 'notify') { tone(987.77, 0, 0.35, 'sine', 0.7); tone(1318.5, 0.14, 0.45, 'sine', 0.6) }
+    else if (kind === 'error') { tone(196, 0, 0.35, 'square', 0.35) }
+    else { tone(740, 0, 0.07, 'sine', 0.45) } // click
+  } catch { /* audio unavailable */ }
+}
+
+const TOUR_STEPS = [
+  { app: 'about', title: 'Welcome to ShohrabOS', body: 'This is Md. Shohrab Hossain — full-stack engineer at INFINISOFT. Every window, icon and click here actually works.' },
+  { app: 'projects', title: 'Real projects', body: 'Eight shipped products: agency site, AI booking agent, e-commerce, Rust desktop tools and more. Click any card for detail.' },
+  { app: 'edge', title: 'The real website, inside Edge', body: 'Edge loads the original infinisoftech.com live inside the window — tabs, address bar and bookmarks all work.' },
+  { app: 'terminal', payload: { autoType: 'neofetch' }, title: 'A branded Terminal', body: 'Type help, open projects, theme dark, wallpaper pink — or try bsod if you dare.' },
+  { app: 'settings', payload: 'Personalization', title: 'Make it yours', body: 'Wallpaper, lock screen, accent colour and one-click theme packs. The theme even follows your PC automatically.' },
+  { app: 'mail', title: 'Hire Shohrab', body: 'Websites and web apps from $499, built to grow revenue. Send a message — he replies personally.' },
+]
+
+const SHORTCUTS = [
+  ['Win', 'Open / close Start'], ['Win + E', 'File Explorer'], ['Win + I', 'Settings'],
+  ['Win + D', 'Show desktop'], ['Win + L', 'Lock screen'], ['Win + V', 'Clipboard history'],
+  ['Win + .', 'Emoji panel'], ['Win + /', 'Keyboard shortcuts'], ['Win + Arrow', 'Snap window'],
+  ['Alt + Tab', 'Switch apps'], ['Ctrl + Shift + Esc', 'Task Manager'], ['Esc', 'Close panel / exit full screen'],
+]
+
+const EMOJIS = ['😀','😄','😁','🤣','😊','😍','🤩','😎','🤔','👍','👏','🙏','🔥','✨','🎉','🚀','💡','💻','📱','🌐','❤️','💙','💜','⭐','🌟','⚡','🎯','🏆','💰','📈','🛒','🎨','🧠','🤖','👋','🙌','💪','👀','✅','❌','⏰','📅','✉️','📞','🏠','🌍','🇧🇩','🐅']
+
 export default function App() {
   const params = useMemo(() => new URLSearchParams(window.location.search), [])
   const now = useClock()
@@ -334,7 +419,15 @@ export default function App() {
   const [refreshKey, setRefreshKey] = useState(0)
   const [powerState, setPowerState] = useState('on') // on | sleep | restart | shutdown
   const [welcomeVisible, setWelcomeVisible] = useState(true)
-  const [quickState, setQuickState] = useState({ wifi: true, bluetooth: true, airplane: false, focus: false, volume: 65 })
+  const [quickState, setQuickState] = useState(() => ({
+    wifi: true, bluetooth: true, airplane: false, focus: false, volume: 65, sound: true,
+    nightLight: localStorage.getItem('shohrabos-night-light') === '1',
+  }))
+  useEffect(() => {
+    soundConfig.enabled = quickState.sound
+    soundConfig.volume = quickState.volume
+    localStorage.setItem('shohrabos-night-light', quickState.nightLight ? '1' : '0')
+  }, [quickState.sound, quickState.volume, quickState.nightLight])
   const [taskbarMenu, setTaskbarMenu] = useState(null)
   const [accent, setAccent] = useState(() => localStorage.getItem('shohrabos-accent') || '#0067c0')
   useEffect(() => {
@@ -358,6 +451,20 @@ export default function App() {
   const [windows, setWindows] = useState([])
   const [selectedIcon, setSelectedIcon] = useState(null)
   const [contextMenu, setContextMenu] = useState(null)
+  const [snapAssist, setSnapAssist] = useState(null) // { zone, sourceApp }
+  const [clipboardItems, setClipboardItems] = useState([
+    { text: LINKS.email, label: 'Email' },
+    { text: 'https://shohrabos.netlify.app', label: 'This portfolio' },
+    { text: LINKS.github, label: 'GitHub' },
+    { text: LINKS.linkedin, label: 'LinkedIn' },
+    { text: LINKS.site, label: 'INFINISOFT' },
+  ])
+  const [miniToast, setMiniToast] = useState('')
+  const miniToastTimer = useRef(null)
+  const [tourStep, setTourStep] = useState(null)
+  const [bsod, setBsod] = useState(false)
+  const [installPrompt, setInstallPrompt] = useState(null)
+  const shakeRestoreRef = useRef(null)
   const zRef = useRef(20)
   const metaRef = useRef({ down: false, used: false })
   const dark = theme === 'dark'
@@ -372,9 +479,82 @@ export default function App() {
     return () => mq.removeEventListener('change', onChange)
   }, [])
 
+  useEffect(() => {
+    const onPrompt = (e) => { e.preventDefault(); setInstallPrompt(e) }
+    window.addEventListener('beforeinstallprompt', onPrompt)
+    return () => window.removeEventListener('beforeinstallprompt', onPrompt)
+  }, [])
+
+  const showMiniToast = (msg) => {
+    setMiniToast(msg)
+    clearTimeout(miniToastTimer.current)
+    miniToastTimer.current = setTimeout(() => setMiniToast(''), 2600)
+  }
+  const copyWithToast = async (text, label = 'Copied to clipboard') => {
+    try { await navigator.clipboard.writeText(text) } catch { /* clipboard unavailable */ }
+    setClipboardItems((prev) => [{ text, label: 'Copied' }, ...prev.filter((i) => i.text !== text)].slice(0, 12))
+    showMiniToast(`${label}: ${text.length > 42 ? text.slice(0, 42) + '…' : text}`)
+    playFx('notify')
+  }
+  useEffect(() => { window.__shohrabCopy = copyWithToast })
+
+  const remainingZone = (zone) => {
+    const candidates = [
+      { x: 0, y: zone.y, w: zone.x, h: zone.h },
+      { x: zone.x + zone.w, y: zone.y, w: 1 - zone.x - zone.w, h: zone.h },
+      { x: zone.x, y: 0, w: zone.w, h: zone.y },
+      { x: zone.x, y: zone.y + zone.h, w: zone.w, h: 1 - zone.y - zone.h },
+    ].filter((c) => c.w > 0.12 && c.h > 0.12)
+    return candidates.sort((a, b) => b.w * b.h - a.w * a.h)[0] || null
+  }
+  const maybeSnapAssist = (sourceApp, zone) => {
+    playFx('snap')
+    const others = windows.filter((w) => w.app !== sourceApp)
+    const rest = remainingZone(zone)
+    if (others.length && rest) setSnapAssist({ zone: rest, sourceApp })
+    else setSnapAssist(null)
+  }
+  const applyZone = (app, zone) => {
+    const vw = window.innerWidth
+    const vh = window.innerHeight - 56
+    patchWindow(app, {
+      x: Math.round(zone.x * vw), y: Math.round(zone.y * vh),
+      w: Math.round(zone.w * vw), h: Math.round(zone.h * vh),
+      max: false, min: false, z: ++zRef.current,
+    })
+  }
+  const startTour = () => {
+    setPanel(null)
+    setTourStep(0)
+    openApp(TOUR_STEPS[0].app, { payload: TOUR_STEPS[0].payload })
+    playFx('notify')
+  }
+  const goTour = (step) => {
+    if (step < 0 || step >= TOUR_STEPS.length) { setTourStep(null); return }
+    setTourStep(step)
+    openApp(TOUR_STEPS[step].app, { payload: TOUR_STEPS[step].payload })
+    playFx('click')
+  }
+  const aeroShake = (app) => {
+    if (shakeRestoreRef.current) {
+      const restore = shakeRestoreRef.current
+      shakeRestoreRef.current = null
+      setWindows((prev) => prev.map((w) => (restore.includes(w.app) ? { ...w, min: false } : w)))
+      showMiniToast('Windows restored')
+    } else {
+      const others = windows.filter((w) => w.app !== app && !w.min).map((w) => w.app)
+      if (!others.length) return
+      shakeRestoreRef.current = others
+      setWindows((prev) => prev.map((w) => (w.app === app ? w : { ...w, min: true })))
+      showMiniToast('Other windows minimized — shake again to restore')
+    }
+    playFx('snap')
+  }
+
   const openApp = (app, opts = {}) => {
     setPanel(null)
     setContextMenu(null)
+    playFx('open')
     setWindows((prev) => {
       const existing = prev.find((w) => w.app === app)
       if (existing) {
@@ -407,7 +587,11 @@ export default function App() {
         if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('button')) signIn()
         return
       }
-      if (e.key === 'Escape') { setPanel(null); setContextMenu(null); setAltTab(false) }
+      if (bsod) { if (e.key === 'Escape' || e.key === 'Enter') setBsod(false); return }
+      if (e.key === 'Escape') { setPanel(null); setContextMenu(null); setAltTab(false); setSnapAssist(null) }
+      if (e.metaKey && e.key.toLowerCase() === 'v') { e.preventDefault(); setPanel((p) => (p === 'clipboard' ? null : 'clipboard')) }
+      if (e.metaKey && e.key === '.') { e.preventDefault(); setPanel((p) => (p === 'emoji' ? null : 'emoji')) }
+      if (e.metaKey && e.key === '/') { e.preventDefault(); setPanel((p) => (p === 'shortcuts' ? null : 'shortcuts')) }
       if (e.altKey && e.key === 'Tab') { e.preventDefault(); setAltTab(true) }
       if (e.metaKey && e.key.toLowerCase() === 'e') { e.preventDefault(); openApp('explorer') }
       if (e.metaKey && e.key.toLowerCase() === 'i') { e.preventDefault(); openApp('settings') }
@@ -422,8 +606,8 @@ export default function App() {
         if (activeWin) {
           const vw = window.innerWidth
           const vh = window.innerHeight - 56
-          if (e.key === 'ArrowLeft') patchWindow(activeWin.app, { x: 0, y: 0, w: Math.floor(vw / 2), h: vh, max: false })
-          if (e.key === 'ArrowRight') patchWindow(activeWin.app, { x: Math.ceil(vw / 2), y: 0, w: Math.floor(vw / 2), h: vh, max: false })
+          if (e.key === 'ArrowLeft') { patchWindow(activeWin.app, { x: 0, y: 0, w: Math.floor(vw / 2), h: vh, max: false }); maybeSnapAssist(activeWin.app, { x: 0, y: 0, w: 0.5, h: 1 }) }
+          if (e.key === 'ArrowRight') { patchWindow(activeWin.app, { x: Math.ceil(vw / 2), y: 0, w: Math.floor(vw / 2), h: vh, max: false }); maybeSnapAssist(activeWin.app, { x: 0.5, y: 0, w: 0.5, h: 1 }) }
           if (e.key === 'ArrowUp') patchWindow(activeWin.app, { max: true })
           if (e.key === 'ArrowDown') patchWindow(activeWin.app, activeWin.max ? { max: false } : { min: true })
         }
@@ -444,17 +628,18 @@ export default function App() {
   const signIn = () => {
     if (lockStage !== 'lock') return
     setLockStage('signin')
+    playFx('signin')
     setTimeout(() => {
       setLocked(false)
       setLockStage('lock')
-      setToast(true)
+      if (!quickState.focus) { setToast(true); playFx('notify') }
       setTimeout(() => setToast(false), 7000)
       setTimeout(() => openApp(params.get('app') && APPS[params.get('app')] ? params.get('app') : 'about'), 350)
     }, 900)
   }
 
   const focusWindow = (app) => setWindows((prev) => prev.map((w) => (w.app === app ? { ...w, z: ++zRef.current } : w)))
-  const closeWindow = (app) => setWindows((prev) => prev.filter((w) => w.app !== app))
+  const closeWindow = (app) => { playFx('close'); setWindows((prev) => prev.filter((w) => w.app !== app)) }
   const patchWindow = (app, patch) => setWindows((prev) => prev.map((w) => (w.app === app ? { ...w, ...patch } : w)))
   const taskbarClick = (app) => {
     const win = windows.find((w) => w.app === app)
@@ -465,12 +650,13 @@ export default function App() {
     setPanel(null)
   }
 
-  const baseDesktopIcons = ['about', 'recycle', 'edge', 'explorer', 'vscode', 'projects', 'resume', 'mail', 'photos', 'copilot']
+  const baseDesktopIcons = ['about', 'recycle', 'edge', 'explorer', 'vscode', 'projects', 'resume', 'mail', 'photos', 'copilot', 'minesweeper', 'maps']
   const desktopIcons = iconsSorted
     ? [...baseDesktopIcons].sort((a, b) => APPS[a].title.localeCompare(APPS[b].title))
     : baseDesktopIcons
   const iconPx = iconSize === 'large' ? 54 : iconSize === 'small' ? 32 : 42
-  const taskbarApps = ['edge', 'explorer', 'store', 'projects', 'vscode', 'terminal', 'copilot', 'settings']
+  const pinnedTaskbarApps = ['edge', 'explorer', 'store', 'projects', 'vscode', 'terminal', 'copilot', 'settings']
+  const taskbarApps = [...pinnedTaskbarApps, ...windows.map((w) => w.app).filter((a) => !pinnedTaskbarApps.includes(a))]
 
   if (powerState === 'sleep') {
     return (
@@ -511,6 +697,19 @@ export default function App() {
     )
   }
 
+
+  if (bsod) {
+    return (
+      <div data-testid="bsod" className="grid h-full w-full cursor-pointer place-items-center bg-[#0a64c8] text-white" onClick={() => setBsod(false)}>
+        <div className="max-w-xl px-8">
+          <div className="text-[110px] font-light leading-none">:(</div>
+          <p className="mt-8 text-[21px] leading-relaxed">Your ShohrabOS ran into a problem — just kidding. This is an easter egg from the Terminal. No portfolio was harmed.</p>
+          <p className="mt-6 text-[14px] text-white/85">Stop code: TOO_MUCH_WOW · INFINISOFT TECHNOLOGY</p>
+          <p className="mt-2 text-[14px] text-white/85">Click anywhere or press Esc to recover.</p>
+        </div>
+      </div>
+    )
+  }
 
   if (locked) {
     return (
@@ -577,6 +776,9 @@ export default function App() {
     >
       <Wallpaper index={wallpaper} />
       {brightness < 100 && <div className="pointer-events-none absolute inset-0 z-[240] bg-black" style={{ opacity: (100 - brightness) / 160 }} />}
+      {quickState.nightLight && (
+        <div data-testid="night-light-overlay" className="pointer-events-none absolute inset-0 z-[245]" style={{ background: 'rgba(255,138,0,0.20)', mixBlendMode: 'multiply' }} />
+      )}
 
       {/* Desktop icons */}
       <div data-desktop className="absolute inset-0 bottom-14" onClick={() => { setPanel(null); setSelectedIcon(null) }}>
@@ -586,10 +788,10 @@ export default function App() {
               key={app}
               onDoubleClick={() => openApp(app)}
               onClick={(e) => { e.stopPropagation(); setSelectedIcon(app); if (window.innerWidth < 700) openApp(app) }}
-              className={`flex w-[86px] flex-col items-center gap-1.5 rounded-md px-1 py-2.5 outline-none transition max-[700px]:w-[72px] ${selectedIcon === app ? 'bg-white/25 ring-1 ring-white/50' : 'hover:bg-white/15'}`}
+              className={`flex w-[86px] flex-col items-center gap-1.5 rounded-md px-1 py-2.5 outline-none transition max-[700px]:w-[76px] ${selectedIcon === app ? 'bg-white/25 ring-1 ring-white/50' : 'hover:bg-white/15'}`}
             >
               <AppGlyph app={app} size={iconPx} />
-              <span className="icon-label text-center text-[12px] leading-tight text-white">{app === 'about' ? 'This PC' : APPS[app].title}</span>
+              <span className="icon-label w-full break-words text-center text-[12px] leading-tight text-white max-[700px]:text-[10.5px]">{app === 'about' ? 'This PC' : APPS[app].title}</span>
             </button>
           ))}
           {desktopFolders.map((name) => (
@@ -597,10 +799,10 @@ export default function App() {
               key={name}
               onDoubleClick={() => openApp('explorer')}
               onClick={(e) => { e.stopPropagation(); setSelectedIcon(name); if (window.innerWidth < 700) openApp('explorer') }}
-              className={`flex w-[86px] flex-col items-center gap-1.5 rounded-md px-1 py-2.5 outline-none transition max-[700px]:w-[72px] ${selectedIcon === name ? 'bg-white/25 ring-1 ring-white/50' : 'hover:bg-white/15'}`}
+              className={`flex w-[86px] flex-col items-center gap-1.5 rounded-md px-1 py-2.5 outline-none transition max-[700px]:w-[76px] ${selectedIcon === name ? 'bg-white/25 ring-1 ring-white/50' : 'hover:bg-white/15'}`}
             >
               <FolderIcon size={iconPx + 8} />
-              <span className="icon-label text-center text-[12px] leading-tight text-white">{name}</span>
+              <span className="icon-label w-full break-words text-center text-[12px] leading-tight text-white max-[700px]:text-[10.5px]">{name}</span>
             </button>
           ))}
         </div>
@@ -624,6 +826,7 @@ export default function App() {
           <div className="mt-4 flex gap-2">
             <button onClick={(e) => { e.stopPropagation(); openApp('projects') }} className="rounded-md bg-[var(--accent)] px-3.5 py-1.5 text-[13px] font-medium shadow hover:brightness-90">View projects</button>
             <button onClick={(e) => { e.stopPropagation(); openApp('mail') }} className="rounded-md bg-white/20 px-3.5 py-1.5 text-[13px] font-medium ring-1 ring-white/40 hover:bg-white/30">Hire me</button>
+            <button onClick={(e) => { e.stopPropagation(); startTour() }} className="flex items-center gap-1.5 rounded-md bg-white/20 px-3.5 py-1.5 text-[13px] font-medium ring-1 ring-white/40 hover:bg-white/30"><Play size={13} /> Take a tour</button>
           </div>
         </div>
         )}
@@ -639,6 +842,8 @@ export default function App() {
           onFocus={() => focusWindow(win.app)}
           onClose={() => closeWindow(win.app)}
           onPatch={(patch) => patchWindow(win.app, patch)}
+          onSnap={(zone) => maybeSnapAssist(win.app, zone)}
+          onShake={() => aeroShake(win.app)}
         >
           <AppContent
             app={win.app}
@@ -658,13 +863,20 @@ export default function App() {
             systemDark={systemDark}
             wallpaper={wallpaper}
             setAccent={setAccent}
+            onBsod={() => { setBsod(true); playFx('error') }}
+            onFullscreen={toggleFullscreen}
+            onTour={startTour}
+            copyWithToast={copyWithToast}
           />
         </AppWindow>
       ))}
 
       {/* Panels */}
       {panel === 'start' && (
-        <StartMenu dark={dark} openApp={openApp} onSearch={() => setPanel('search')} isFullscreen={isFullscreen} onFullscreen={toggleFullscreen} onPower={(action) => {
+        <StartMenu dark={dark} openApp={openApp} onSearch={() => setPanel('search')} isFullscreen={isFullscreen} onFullscreen={toggleFullscreen}
+          onTour={startTour} onShortcuts={() => setPanel('shortcuts')}
+          installPrompt={installPrompt} onInstall={async () => { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice.catch(() => {}); setInstallPrompt(null) }}
+          onPower={(action) => {
           setPanel(null)
           if (action === 'lock') setLocked(true)
           else if (action === 'sleep') setPowerState('sleep')
@@ -678,6 +890,106 @@ export default function App() {
         <QuickSettings dark={dark} brightness={brightness} setBrightness={setBrightness} theme={theme} setTheme={setTheme} openApp={openApp} quickState={quickState} setQuickState={setQuickState} />
       )}
       {panel === 'calendar' && <CalendarPanel dark={dark} now={now} openApp={openApp} />}
+      {panel === 'clipboard' && (
+        <ClipboardPanel dark={dark} items={clipboardItems} setItems={setClipboardItems} copyWithToast={copyWithToast} />
+      )}
+      {panel === 'emoji' && (
+        <PanelShell dark={dark} anim="anim-panel-right" className="bottom-[68px] right-3 w-[min(360px,calc(100vw-24px))] p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-[14px] font-semibold">Emoji</span>
+            <span className="text-[11px] opacity-60">Win + . · click to copy</span>
+          </div>
+          <div className="grid grid-cols-8 gap-1">
+            {EMOJIS.map((e) => (
+              <button key={e} aria-label={`Emoji ${e}`} title={`Copy ${e}`} onClick={() => copyWithToast(e, 'Emoji copied')}
+                className={`grid h-10 place-items-center rounded-md text-[20px] transition hover:scale-110 ${dark ? 'hover:bg-white/12' : 'hover:bg-black/[.06]'}`}>{e}</button>
+            ))}
+          </div>
+        </PanelShell>
+      )}
+      {panel === 'shortcuts' && (
+        <PanelShell dark={dark} className="bottom-[68px] left-1/2 max-h-[calc(100dvh-84px)] w-[min(520px,calc(100vw-16px))] -translate-x-1/2 overflow-auto p-6 thin-scroll">
+          <div className="flex items-center gap-2.5">
+            <Keyboard size={20} className="text-[var(--accent)]" />
+            <h2 className="text-[18px] font-semibold">Keyboard shortcuts</h2>
+          </div>
+          <div className="mt-4 space-y-1">
+            {SHORTCUTS.map(([keys, desc]) => (
+              <div key={keys} className={`flex items-center justify-between rounded-md px-3 py-2 text-[13px] ${dark ? 'bg-white/[.05]' : 'bg-black/[.03]'}`}>
+                <span className="opacity-80">{desc}</span>
+                <kbd className={`rounded px-2 py-0.5 font-mono text-[12px] ring-1 ${dark ? 'bg-white/10 ring-white/15' : 'bg-white ring-black/10'}`}>{keys}</kbd>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-[12.5px] opacity-65">Tip: hover a window's maximize button for Snap Layouts, shake a titlebar to minimize everything else.</p>
+        </PanelShell>
+      )}
+
+      {snapAssist && (
+        <div
+          data-testid="snap-assist"
+          className="absolute z-[205] grid place-items-center bg-black/45 backdrop-blur-[3px]"
+          style={{
+            left: `${snapAssist.zone.x * 100}%`, top: `${snapAssist.zone.y * (100 - 5600 / window.innerHeight)}%`,
+            width: `${snapAssist.zone.w * 100}%`, height: `calc(${snapAssist.zone.h * 100}% - ${snapAssist.zone.h * 56}px)`,
+          }}
+          onClick={() => setSnapAssist(null)}
+        >
+          <div className="max-w-[92%] p-4" onClick={(e) => e.stopPropagation()}>
+            <p className="mb-3 text-center text-[13px] font-medium text-white drop-shadow">Snap Assist — pick a window for this space</p>
+            <div className="flex flex-wrap justify-center gap-3">
+              {windows.filter((w) => w.app !== snapAssist.sourceApp).map((w) => (
+                <button
+                  key={w.app}
+                  aria-label={`Snap assist ${APPS[w.app].title}`}
+                  onClick={() => { applyZone(w.app, snapAssist.zone); setSnapAssist(null); playFx('snap') }}
+                  className={`panel-shadow flex w-[168px] flex-col items-center gap-2 rounded-xl px-4 py-5 transition hover:-translate-y-1 ${dark ? 'acrylic-dark text-zinc-100' : 'acrylic-light text-zinc-900'}`}
+                >
+                  <AppGlyph app={w.app} size={52} />
+                  <span className="w-full truncate text-center text-[13px] font-semibold">{APPS[w.app].title}</span>
+                  <span className="text-[11px] opacity-65">{APPS[w.app].sub}</span>
+                </button>
+              ))}
+            </div>
+            <button onClick={() => setSnapAssist(null)} className="mx-auto mt-4 block rounded-md bg-white/20 px-4 py-1.5 text-[12.5px] font-medium text-white ring-1 ring-white/40 hover:bg-white/30">
+              Dismiss (Esc)
+            </button>
+          </div>
+        </div>
+      )}
+
+      {tourStep !== null && (
+        <div data-testid="tour-card" className={`panel-shadow anim-panel-left absolute bottom-[68px] left-3 z-[235] w-[min(350px,calc(100vw-24px))] rounded-xl p-5 ${dark ? 'acrylic-dark' : 'acrylic-light'}`} onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">Guided tour · {tourStep + 1} of {TOUR_STEPS.length}</span>
+            <button aria-label="End tour" onClick={() => setTourStep(null)} className={`rounded-md p-1 ${dark ? 'hover:bg-white/12' : 'hover:bg-black/[.06]'}`}><X size={15} /></button>
+          </div>
+          <h3 className="mt-2 text-[17px] font-semibold">{TOUR_STEPS[tourStep].title}</h3>
+          <p className="mt-1 text-[13px] leading-relaxed opacity-80">{TOUR_STEPS[tourStep].body}</p>
+          <div className="mt-3 flex gap-1.5">
+            {TOUR_STEPS.map((_, i) => (
+              <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= tourStep ? 'bg-[var(--accent)]' : dark ? 'bg-white/20' : 'bg-black/15'}`} />
+            ))}
+          </div>
+          <div className="mt-4 flex items-center gap-2">
+            <button aria-label="Tour back" disabled={tourStep === 0} onClick={() => goTour(tourStep - 1)}
+              className={`rounded-md px-3.5 py-1.5 text-[13px] font-medium ring-1 transition disabled:opacity-40 ${dark ? 'bg-white/8 ring-white/15 hover:bg-white/14' : 'bg-white ring-black/10'}`}>Back</button>
+            {tourStep < TOUR_STEPS.length - 1 ? (
+              <button aria-label="Tour next" onClick={() => goTour(tourStep + 1)} className="rounded-md bg-[var(--accent)] px-4 py-1.5 text-[13px] font-medium text-white shadow-sm transition hover:brightness-90">Next</button>
+            ) : (
+              <button aria-label="Tour finish" onClick={() => { setTourStep(null); showMiniToast('Tour complete — hire Shohrab from Mail') }} className="rounded-md bg-[var(--accent)] px-4 py-1.5 text-[13px] font-medium text-white shadow-sm transition hover:brightness-90">Finish</button>
+            )}
+            <button aria-label="Skip tour" onClick={() => setTourStep(null)} className="ml-auto text-[12.5px] opacity-65 hover:opacity-100">Skip</button>
+          </div>
+        </div>
+      )}
+
+      {miniToast && (
+        <div data-testid="mini-toast" className={`panel-shadow anim-panel-up absolute bottom-[68px] left-1/2 z-[236] -translate-x-1/2 rounded-full px-4 py-2 text-[13px] font-medium ${dark ? 'acrylic-dark text-zinc-100' : 'acrylic-light text-zinc-900'}`}>
+          {miniToast}
+        </div>
+      )}
+
       {taskbarMenu && (
         <div
           className={`panel-shadow anim-fade absolute z-[225] w-[238px] rounded-lg p-1.5 text-[13px] ${dark ? 'acrylic-dark' : 'acrylic-light'}`}
@@ -778,7 +1090,7 @@ export default function App() {
         </div>
       )}
 
-      {toast && (
+      {toast && !quickState.focus && (
         <button
           onClick={() => { setToast(false); openApp('about') }}
           className={`panel-shadow anim-panel-right absolute bottom-[68px] right-3 z-[215] flex w-[330px] max-w-[calc(100vw-24px)] items-start gap-3 rounded-xl p-4 text-left ${dark ? 'acrylic-dark' : 'acrylic-light'}`}
@@ -840,8 +1152,11 @@ export default function App() {
                 dark={dark}
                 running={!!win}
                 active={!!win && !win.min}
-                hideMobile={['terminal', 'store', 'explorer', 'settings', 'copilot'].includes(app)}
+                hideMobile={['terminal', 'store', 'explorer', 'settings', 'copilot', 'projects', 'vscode'].includes(app) && !win}
                 onClick={() => taskbarClick(app)}
+                preview={win ? { app, title: APPS[app].title, sub: APPS[app].sub } : null}
+                onPreviewClick={() => { patchWindow(app, { min: false, z: ++zRef.current }); setPanel(null) }}
+                onPreviewClose={() => closeWindow(app)}
               >
                 <AppGlyph app={app} size={29} />
               </TaskbarButton>
@@ -850,6 +1165,13 @@ export default function App() {
         </div>
 
         <div className="ml-auto flex items-center gap-0.5">
+          <button
+            onClick={(e) => { e.stopPropagation(); setPanel(panel === 'emoji' ? null : 'emoji') }}
+            className={`hidden rounded-md p-2 sm:block ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'} ${panel === 'emoji' ? (dark ? 'bg-white/12' : 'bg-black/8') : ''}`}
+            title="Emoji (Win + .)" aria-label="Emoji"
+          >
+            <Smile size={16} />
+          </button>
           <button
             onClick={(e) => { e.stopPropagation(); toggleFullscreen() }}
             className={`rounded-md p-2 ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'} ${isFullscreen ? (dark ? 'bg-white/12' : 'bg-black/8') : ''}`}
@@ -889,7 +1211,7 @@ export default function App() {
             title="Notifications" aria-label="Notifications"
           >
             <Bell size={17} />
-            <span className="absolute right-1 top-1 grid h-4 w-4 place-items-center rounded-full bg-[#c42b1c] text-[9px] font-bold text-white">2</span>
+            {!quickState.focus && <span className="absolute right-1 top-1 grid h-4 w-4 place-items-center rounded-full bg-[#c42b1c] text-[9px] font-bold text-white">2</span>}
           </button>
           <button
             aria-label="Show desktop" title="Show desktop"
@@ -907,18 +1229,40 @@ export default function App() {
   )
 }
 
-function TaskbarButton({ children, label, onClick, dark, active, running, hideMobile, hideDesktop }) {
+function TaskbarButton({ children, label, onClick, dark, active, running, hideMobile, hideDesktop, preview, onPreviewClick, onPreviewClose }) {
+  const [hover, setHover] = useState(false)
+  const timer = useRef(null)
+  const open = () => { clearTimeout(timer.current); setHover(true) }
+  const closeSoon = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setHover(false), 700) }
   return (
-    <span className="group relative">
-    {running && (
-      <span className={`panel-shadow pointer-events-none absolute bottom-full left-1/2 z-[210] mb-2 hidden -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-lg px-3.5 py-2.5 text-[12.5px] font-medium group-hover:flex ${dark ? 'acrylic-dark text-zinc-100' : 'acrylic-light text-zinc-900'}`}>
-        {children} {label}
+    <span className="group relative" onMouseEnter={open} onMouseLeave={closeSoon}>
+    {running && preview && hover && (
+      <span className="absolute bottom-full left-1/2 z-[215] -translate-x-1/2 pb-2">
+        <span className={`panel-shadow anim-fade relative block w-[196px] rounded-lg p-3 ${dark ? 'acrylic-dark text-zinc-100' : 'acrylic-light text-zinc-900'}`}>
+          <button
+            aria-label={`Close ${preview.title}`}
+            title={`Close ${preview.title}`}
+            onClick={(e) => { e.stopPropagation(); setHover(false); onPreviewClose && onPreviewClose() }}
+            className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-md transition hover:bg-[#c42b1c] hover:text-white"
+          >
+            <X size={13} />
+          </button>
+          <button
+            aria-label={`Preview ${preview.title}`}
+            onClick={(e) => { e.stopPropagation(); setHover(false); onPreviewClick && onPreviewClick() }}
+            className="flex w-full flex-col items-center gap-1.5 rounded-md px-2 py-2 text-center"
+          >
+            <AppGlyph app={preview.app} size={46} />
+            <span className="w-full truncate text-[12.5px] font-semibold">{preview.title}</span>
+            <span className="text-[11px] opacity-65">{preview.sub} · click to open</span>
+          </button>
+        </span>
       </span>
     )}
     <button
       title={label}
       aria-label={label}
-      onClick={(e) => { e.stopPropagation(); onClick() }}
+      onClick={(e) => { e.stopPropagation(); playFx('click'); onClick() }}
       className={`relative grid h-11 w-11 place-items-center rounded-md transition hover:-translate-y-0.5 ${hideMobile ? 'max-[700px]:hidden' : ''} ${hideDesktop ? 'lg:hidden' : ''} ${active ? (dark ? 'bg-white/14' : 'bg-black/8') : dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}
     >
       {children}
@@ -930,21 +1274,103 @@ function TaskbarButton({ children, label, onClick, dark, active, running, hideMo
   )
 }
 
-function AppWindow({ win, dark, accent, onFocus, onClose, onPatch, children }) {
+function ClipboardPanel({ dark, items, setItems, copyWithToast }) {
+  const [draft, setDraft] = useState('')
+  return (
+    <PanelShell dark={dark} anim="anim-panel-right" className="bottom-[68px] right-3 max-h-[calc(100dvh-84px)] w-[min(360px,calc(100vw-24px))] overflow-auto p-4 thin-scroll">
+      <div className="flex items-center justify-between">
+        <span className="flex items-center gap-2 text-[14px] font-semibold"><Clipboard size={16} className="text-[var(--accent)]" /> Clipboard history</span>
+        <span className="text-[11px] opacity-60">Win + V</span>
+      </div>
+      <form
+        className="mt-3 flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault()
+          const text = draft.trim()
+          if (!text) return
+          setItems((prev) => [{ text, label: 'Added by you' }, ...prev.filter((i) => i.text !== text)].slice(0, 12))
+          setDraft('')
+        }}
+      >
+        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add text to clipboard history" aria-label="Add to clipboard"
+          className={`min-w-0 flex-1 rounded-md px-3 py-2 text-[13px] outline-none ring-1 ${dark ? 'bg-white/8 ring-white/12' : 'bg-white ring-black/10'}`} />
+        <button type="submit" className="shrink-0 rounded-md bg-[var(--accent)] px-3 py-2 text-[13px] font-medium text-white hover:brightness-90">Add</button>
+      </form>
+      <div className="mt-3 space-y-1.5">
+        {items.map((item, i) => (
+          <button key={`${item.text}-${i}`} aria-label={`Copy ${item.label}`} onClick={() => copyWithToast(item.text)}
+            className={`flex w-full items-center gap-3 rounded-lg px-3.5 py-3 text-left ring-1 transition ${dark ? 'bg-white/[.06] ring-white/10 hover:bg-white/12' : 'bg-white/85 ring-black/[.06] hover:bg-white'}`}>
+            <Copy size={15} className="shrink-0 opacity-60" />
+            <span className="min-w-0">
+              <span className="block truncate text-[13px] font-medium">{item.text}</span>
+              <span className="block text-[11px] opacity-60">{item.label} · click to copy</span>
+            </span>
+          </button>
+        ))}
+        {items.length === 0 && <p className="py-6 text-center text-[13px] opacity-60">Clipboard is empty.</p>}
+      </div>
+      {items.length > 0 && (
+        <button onClick={() => setItems([])} className={`mt-3 flex items-center gap-2 rounded-md px-3 py-1.5 text-[12.5px] font-medium ${dark ? 'hover:bg-white/10' : 'hover:bg-black/[.05]'}`}>
+          <Trash2 size={14} /> Clear all
+        </button>
+      )}
+    </PanelShell>
+  )
+}
+
+function AppWindow({ win, dark, accent, onFocus, onClose, onPatch, onSnap, onShake, children }) {
   const meta = APPS[win.app]
   const dragRef = useRef(null)
   const [snapHover, setSnapHover] = useState(false)
   const snapTimer = useRef(null)
+  const snapPointer = useRef({ x: -9999, y: -9999 })
+  const flyoutRef = useRef(null)
+  useEffect(() => {
+    const track = (e) => { snapPointer.current = { x: e.clientX, y: e.clientY } }
+    window.addEventListener('pointermove', track)
+    return () => window.removeEventListener('pointermove', track)
+  }, [])
   const openSnap = () => { clearTimeout(snapTimer.current); setSnapHover(true) }
-  const closeSnapSoon = () => { clearTimeout(snapTimer.current); snapTimer.current = setTimeout(() => setSnapHover(false), 700) }
+  const closeSnapSoon = () => {
+    clearTimeout(snapTimer.current)
+    const check = () => {
+      const r = flyoutRef.current?.getBoundingClientRect()
+      const { x, y } = snapPointer.current
+      // Keep open while the pointer is travelling toward / inside the flyout
+      // (slow diagonal mouse paths must not lose it).
+      if (r && x >= r.left - 90 && x <= r.right + 30 && y >= r.top - 70 && y <= r.bottom + 30) {
+        snapTimer.current = setTimeout(check, 500)
+        return
+      }
+      setSnapHover(false)
+    }
+    snapTimer.current = setTimeout(check, 900)
+  }
   if (win.min) return null
 
   const startDrag = (e) => {
     if (win.max || e.target.closest('button')) return
     onFocus()
-    dragRef.current = { dx: e.clientX - win.x, dy: e.clientY - win.y }
+    dragRef.current = { dx: e.clientX - win.x, dy: e.clientY - win.y, lastX: e.clientX, dir: 0, reversals: [], shaken: false }
     const move = (ev) => {
       if (!dragRef.current) return
+      // Aero shake: rapid horizontal direction reversals
+      const d = dragRef.current
+      const dx = ev.clientX - d.lastX
+      if (Math.abs(dx) > 14) {
+        const dir = Math.sign(dx)
+        if (d.dir && dir !== d.dir) {
+          const nowMs = performance.now()
+          d.reversals = [...d.reversals.filter((t) => nowMs - t < 800), nowMs]
+          if (d.reversals.length >= 4 && !d.shaken) {
+            d.shaken = true
+            d.reversals = []
+            onShake && onShake()
+          }
+        }
+        d.dir = dir
+        d.lastX = ev.clientX
+      }
       onPatch({
         x: Math.max(-win.w + 140, Math.min(ev.clientX - dragRef.current.dx, window.innerWidth - 90)),
         y: Math.max(0, Math.min(ev.clientY - dragRef.current.dy, window.innerHeight - 100)),
@@ -956,9 +1382,14 @@ function AppWindow({ win, dark, accent, onFocus, onClose, onPatch, children }) {
       window.removeEventListener('pointerup', up)
       const vw = window.innerWidth
       const vh = window.innerHeight - 56
-      if (ev.clientY <= 3) onPatch({ max: true })
-      else if (ev.clientX <= 3) onPatch({ x: 0, y: 0, w: Math.floor(vw / 2), h: vh, max: false })
-      else if (ev.clientX >= vw - 3) onPatch({ x: Math.ceil(vw / 2), y: 0, w: Math.floor(vw / 2), h: vh, max: false })
+      const quarter = (qx, qy) => onPatch({ x: Math.round(qx * vw), y: Math.round(qy * vh), w: Math.floor(vw / 2), h: Math.floor(vh / 2), max: false })
+      if (ev.clientX <= 3 && ev.clientY <= 3) quarter(0, 0)
+      else if (ev.clientX >= vw - 3 && ev.clientY <= 3) quarter(0.5, 0)
+      else if (ev.clientX <= 3 && ev.clientY >= window.innerHeight - 59) quarter(0, 0.5)
+      else if (ev.clientX >= vw - 3 && ev.clientY >= window.innerHeight - 59) quarter(0.5, 0.5)
+      else if (ev.clientY <= 3) onPatch({ max: true })
+      else if (ev.clientX <= 3) { onPatch({ x: 0, y: 0, w: Math.floor(vw / 2), h: vh, max: false }); onSnap && onSnap({ x: 0, y: 0, w: 0.5, h: 1 }) }
+      else if (ev.clientX >= vw - 3) { onPatch({ x: Math.ceil(vw / 2), y: 0, w: Math.floor(vw / 2), h: vh, max: false }); onSnap && onSnap({ x: 0.5, y: 0, w: 0.5, h: 1 }) }
     }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
@@ -988,6 +1419,7 @@ function AppWindow({ win, dark, accent, onFocus, onClose, onPatch, children }) {
       w: Math.round(zone.w * vw), h: Math.round(zone.h * vh), max: false,
     })
     setSnapHover(false)
+    onSnap && onSnap(zone)
   }
   const snapLayouts = [
     [{ x: 0, y: 0, w: 0.5, h: 1, label: 'Left half' }, { x: 0.5, y: 0, w: 0.5, h: 1, label: 'Right half' }],
@@ -1045,7 +1477,7 @@ function AppWindow({ win, dark, accent, onFocus, onClose, onPatch, children }) {
               <Square size={13} />
             </button>
             {snapHover && !win.max && (
-              <div className="absolute right-0 top-full z-50 pt-1.5">
+              <div ref={flyoutRef} className="absolute right-0 top-full z-50 pt-1.5">
               <div className={`panel-shadow anim-fade grid w-[318px] grid-cols-3 gap-x-4 gap-y-3.5 rounded-lg p-4 ${dark ? 'acrylic-dark' : 'acrylic-light'}`}>
                 {snapLayouts.map((layout, li) => (
                   <div key={li} className={`relative h-[52px] overflow-hidden rounded-[5px] ring-1 ${dark ? 'ring-white/25' : 'ring-black/25'}`}>
@@ -1143,10 +1575,10 @@ function PanelShell({ dark, className = '', children, anim = 'anim-panel-up' }) 
   )
 }
 
-function StartMenu({ dark, openApp, onSearch, onPower, isFullscreen, onFullscreen }) {
+function StartMenu({ dark, openApp, onSearch, onPower, isFullscreen, onFullscreen, onTour, onShortcuts, installPrompt, onInstall }) {
   const [view, setView] = useState('pinned')
   const [powerMenu, setPowerMenu] = useState(false)
-  const pinned = ['edge', 'explorer', 'store', 'settings', 'about', 'projects', 'vscode', 'terminal', 'copilot', 'mail', 'photos', 'calculator', 'notepad', 'paint', 'clock', 'experience', 'resume', 'recycle']
+  const pinned = ['edge', 'explorer', 'store', 'settings', 'about', 'projects', 'vscode', 'terminal', 'copilot', 'mail', 'photos', 'calculator', 'notepad', 'paint', 'clock', 'experience', 'resume', 'recycle', 'minesweeper', 'maps']
   return (
     <PanelShell dark={dark} className="thin-scroll bottom-[68px] left-1/2 max-h-[calc(100dvh-84px)] w-[min(620px,calc(100vw-16px))] -translate-x-1/2 overflow-y-auto overflow-x-hidden">
       <div className="px-7 pb-2 pt-7 max-[700px]:px-4">
@@ -1202,9 +1634,21 @@ function StartMenu({ dark, openApp, onSearch, onPower, isFullscreen, onFullscree
       <div className={`flex items-center justify-between px-9 py-3.5 max-[700px]:px-5 ${dark ? 'bg-black/25' : 'bg-black/[.045]'}`}>
         <button onClick={() => openApp('about')} className={`flex items-center gap-3 rounded-md px-2 py-1 ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}>
           <img src="/shohrab.jpg" alt="" className="h-9 w-9 rounded-full object-cover" />
-          <span className="text-[13px] font-medium">Md. Shohrab Hossain</span>
+          <span className="max-w-[130px] truncate text-[13px] font-medium sm:max-w-none">Md. Shohrab Hossain</span>
         </button>
         <div className="relative flex items-center gap-1">
+          <button onClick={onTour} title="Take a tour" aria-label="Take a tour"
+            className={`flex items-center gap-1.5 rounded-md px-2.5 py-2.5 text-[13px] font-medium ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}>
+            <Play size={15} /> <span className="max-[700px]:hidden">Tour</span>
+          </button>
+          <button onClick={onShortcuts} title="Keyboard shortcuts (Win + /)" aria-label="Keyboard shortcuts"
+            className={`rounded-md px-2.5 py-2.5 text-[15px] font-semibold ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}>?</button>
+          {installPrompt && (
+            <button onClick={onInstall} title="Install ShohrabOS as an app" aria-label="Install app"
+              className={`flex items-center gap-1.5 rounded-md px-2.5 py-2.5 text-[13px] font-medium ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}>
+              <DownloadCloud size={16} /> Install
+            </button>
+          )}
           <button
             onClick={onFullscreen}
             title={isFullscreen ? 'Exit full screen (Esc)' : 'Full screen'}
@@ -1212,7 +1656,7 @@ function StartMenu({ dark, openApp, onSearch, onPower, isFullscreen, onFullscree
             className={`flex items-center gap-2 rounded-md px-3 py-2.5 text-[13px] font-medium ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}
           >
             {isFullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
-            {isFullscreen ? 'Exit full screen' : 'Full screen'}
+            <span className="max-[700px]:hidden">{isFullscreen ? 'Exit full screen' : 'Full screen'}</span>
           </button>
           <button onClick={() => setPowerMenu(!powerMenu)} title="Power" aria-label="Power" className={`rounded-md p-2.5 ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}>
             <Power size={18} />
@@ -1345,6 +1789,7 @@ function QuickSettings({ dark, brightness, setBrightness, theme, setTheme, openA
   const tile = (key, label, Icon) => (
     <div key={key} className="text-center">
       <button
+        aria-label={label} aria-pressed={!!toggles[key]} title={label}
         onClick={() => setToggles((t) => ({ ...t, [key]: !t[key] }))}
         className={`grid h-[52px] w-full place-items-center rounded-md transition ${toggles[key] ? 'bg-[var(--accent)] text-white shadow' : dark ? 'bg-white/12 hover:bg-white/18' : 'bg-white/85 ring-1 ring-black/5 hover:bg-white'}`}
       >
@@ -1366,8 +1811,10 @@ function QuickSettings({ dark, brightness, setBrightness, theme, setTheme, openA
           <div className="mt-1.5 text-[11.5px]">Dark theme</div>
         </div>
         {tile('focus', 'Focus', Bell)}
+        {tile('nightLight', 'Night light', Sunset)}
+        {tile('sound', 'Sound', toggles.sound ? Volume2 : VolumeX)}
         <div className="text-center">
-          <button onClick={() => openApp('settings')} className={`grid h-[52px] w-full place-items-center rounded-md transition ${dark ? 'bg-white/12 hover:bg-white/18' : 'bg-white/85 ring-1 ring-black/5 hover:bg-white'}`}>
+          <button aria-label="All settings" onClick={() => openApp('settings')} className={`grid h-[52px] w-full place-items-center rounded-md transition ${dark ? 'bg-white/12 hover:bg-white/18' : 'bg-white/85 ring-1 ring-black/5 hover:bg-white'}`}>
             <Settings size={20} />
           </button>
           <div className="mt-1.5 text-[11.5px]">All settings</div>
@@ -1468,15 +1915,15 @@ function GhostBtn({ dark, children, onClick, href }) {
   return <button onClick={onClick} className={cls}>{children}</button>
 }
 
-function AppContent({ app, payload, dark, accent, openApp, windowsList, closeApp, theme, themePref, setThemePref, systemDark, wallpaper, setWallpaper, setAccent, lockWallpaper, setLockWallpaper, closeSelf }) {
+function AppContent({ app, payload, dark, accent, openApp, windowsList, closeApp, theme, themePref, setThemePref, systemDark, wallpaper, setWallpaper, setAccent, lockWallpaper, setLockWallpaper, closeSelf, onBsod, onFullscreen, onTour, copyWithToast }) {
   switch (app) {
-    case 'about': return <AboutApp dark={dark} openApp={openApp} />
+    case 'about': return <AboutApp dark={dark} openApp={openApp} copyWithToast={copyWithToast} />
     case 'explorer': return <ExplorerApp dark={dark} openApp={openApp} />
     case 'projects': return <ProjectsApp dark={dark} />
     case 'vscode': return <VscodeApp dark={dark} openApp={openApp} />
     case 'experience': return <ExperienceApp dark={dark} />
     case 'edge': return <EdgeApp dark={dark} openApp={openApp} />
-    case 'terminal': return <TerminalApp openApp={openApp} setThemePref={setThemePref} setWallpaper={setWallpaper} closeSelf={closeSelf} />
+    case 'terminal': return <TerminalApp openApp={openApp} setThemePref={setThemePref} setWallpaper={setWallpaper} closeSelf={closeSelf} payload={payload} onBsod={onBsod} onFullscreen={onFullscreen} onTour={onTour} />
     case 'store': return <StoreApp dark={dark} openApp={openApp} />
     case 'mail': return <MailApp dark={dark} />
     case 'resume': return <ResumeApp dark={dark} />
@@ -1489,11 +1936,22 @@ function AppContent({ app, payload, dark, accent, openApp, windowsList, closeApp
     case 'photos': return <PhotosApp dark={dark} />
     case 'clock': return <ClockApp dark={dark} />
     case 'taskmgr': return <TaskManagerApp dark={dark} windows={windowsList} closeApp={closeApp} openApp={openApp} />
+    case 'minesweeper': return <MinesweeperApp dark={dark} />
+    case 'maps': return <MapsApp dark={dark} />
     default: return null
   }
 }
 
-function AboutApp({ dark, openApp }) {
+function AboutApp({ dark, openApp, copyWithToast }) {
+  const [gh, setGh] = useState(null)
+  useEffect(() => {
+    let alive = true
+    fetch('https://api.github.com/users/engsiam')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('gh'))))
+      .then((d) => { if (alive) setGh(d) })
+      .catch(() => { /* offline fallback below */ })
+    return () => { alive = false }
+  }, [])
   return (
     <div className="p-6 max-[700px]:p-4">
       <div className="flex flex-wrap items-center gap-5">
@@ -1507,6 +1965,7 @@ function AboutApp({ dark, openApp }) {
             <PrimaryBtn onClick={() => openApp('projects')}>View projects <ArrowRight size={15} /></PrimaryBtn>
             <GhostBtn dark={dark} href={LINKS.linkedin}><Linkedin size={15} /> LinkedIn</GhostBtn>
             <GhostBtn dark={dark} href={LINKS.github}><Github size={15} /> GitHub</GhostBtn>
+            <GhostBtn dark={dark} onClick={() => copyWithToast && copyWithToast('https://shohrabos.netlify.app', 'Portfolio link copied')}><Share2 size={15} /> Share</GhostBtn>
           </div>
         </div>
       </div>
@@ -1524,6 +1983,26 @@ function AboutApp({ dark, openApp }) {
             <div className="mt-0.5 text-[12px] leading-snug opacity-65">{l}</div>
           </Card>
         ))}
+      </div>
+
+      <div className="mt-6 grid grid-cols-[1fr_auto] gap-3 max-[640px]:grid-cols-1">
+        <Card dark={dark} className="p-5">
+          <div className="flex items-center gap-2 text-[14px] font-semibold"><Github size={17} /> GitHub · engsiam {gh ? <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-600">live</span> : null}</div>
+          {gh ? (
+            <div className="mt-3 flex flex-wrap gap-6">
+              <span><b className="block text-[24px] text-[var(--accent)]">{gh.public_repos}</b><span className="text-[12px] opacity-65">Public repos</span></span>
+              <span><b className="block text-[24px] text-[var(--accent)]">{gh.followers}</b><span className="text-[12px] opacity-65">Followers</span></span>
+              <span><b className="block text-[24px] text-[var(--accent)]">{gh.following}</b><span className="text-[12px] opacity-65">Following</span></span>
+            </div>
+          ) : (
+            <p className="mt-2 text-[13px] leading-relaxed opacity-75">Open-source Rust tools, AgencyOps API and proof-of-work builds at github.com/engsiam — live stats load when online.</p>
+          )}
+          <a href={LINKS.github} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-[12.5px] font-medium text-[var(--accent)]">Open GitHub profile <ExternalLink size={13} /></a>
+        </Card>
+        <Card dark={dark} className="flex flex-col items-center p-4">
+          <img src="/qr-shohrabos.png" alt="QR code for shohrabos.netlify.app" width="148" height="148" className="rounded-lg bg-white p-1 ring-1 ring-black/10" />
+          <span className="mt-2 flex items-center gap-1.5 text-[11.5px] opacity-65"><QrCode size={13} /> Scan to open this desktop</span>
+        </Card>
       </div>
 
       <h3 className="mb-3 mt-7 text-[15px] font-semibold">Device specifications</h3>
@@ -1614,7 +2093,7 @@ function ExplorerApp({ dark, openApp }) {
     }
   }
   const doShare = async () => {
-    try { await navigator.clipboard.writeText(window.location.href) } catch { /* clipboard may be unavailable */ }
+    if (window.__shohrabCopy) await window.__shohrabCopy(window.location.href, 'Link copied')
     setStatus(selectedItem ? `Link to "${selectedItem.name}" copied` : 'Portfolio link copied')
   }
   const commitRename = () => {
@@ -1908,7 +2387,7 @@ function VscodeApp({ dark, openApp }) {
         {activity === 'git' && (
           <div>
             <div className="px-1 pb-2 text-[11px] uppercase tracking-wider text-zinc-400">Source Control</div>
-            {[['feat: windows 11 portfolio v1.1', 'just now'], ['feat: system theme follows PC', 'today'], ['feat: copilot + terminal commands', 'today'], ['init: shohrabos desktop', 'today']].map(([msg, when]) => (
+            {[['feat: windows 11 portfolio v1.3', 'just now'], ['feat: system theme follows PC', 'today'], ['feat: copilot + terminal commands', 'today'], ['init: shohrabos desktop', 'today']].map(([msg, when]) => (
               <div key={msg} className="flex gap-2.5 rounded px-2 py-2 text-[12.5px] hover:bg-white/6">
                 <GitBranch size={15} className="mt-0.5 shrink-0 text-zinc-400" />
                 <span><span className="block leading-snug text-zinc-100">{msg}</span><span className="text-[11px] text-zinc-500">engsiam · {when}</span></span>
@@ -2263,9 +2742,9 @@ function Plus2() {
   return <span className="grid h-[18px] w-[18px] place-items-center rounded-full border-2 border-current text-[13px] font-bold leading-none">+</span>
 }
 
-function TerminalApp({ openApp, setThemePref, setWallpaper, closeSelf }) {
+function TerminalApp({ openApp, setThemePref, setWallpaper, closeSelf, payload, onBsod, onFullscreen, onTour }) {
   const banner = [
-    'ShohrabOS Terminal — Portfolio Edition v1.1',
+    'ShohrabOS Terminal — Portfolio Edition v1.3',
     'INFINISOFT TECHNOLOGY · infinisoftech.com',
     'Type "help" for commands, "neofetch" for system info.',
     '',
@@ -2276,6 +2755,24 @@ function TerminalApp({ openApp, setThemePref, setWallpaper, closeSelf }) {
   const [histIdx, setHistIdx] = useState(-1)
   const scrollRef = useRef(null)
   useEffect(() => { scrollRef.current?.scrollTo({ top: 999999 }) }, [lines])
+  const autoTypedRef = useRef('')
+  useEffect(() => {
+    const cmd = payload?.autoType
+    if (!cmd || autoTypedRef.current === cmd + lines.length) return
+    autoTypedRef.current = cmd + lines.length
+    let i = 0
+    setInput('')
+    const typeTimer = setInterval(() => {
+      i += 1
+      setInput(cmd.slice(0, i))
+      if (i >= cmd.length) {
+        clearInterval(typeTimer)
+        setTimeout(() => { run(cmd); setInput('') }, 350)
+      }
+    }, 90)
+    return () => clearInterval(typeTimer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [payload])
 
   const appNames = {
     about: 'about', explorer: 'explorer', projects: 'projects', vscode: 'vscode', code: 'vscode',
@@ -2283,6 +2780,7 @@ function TerminalApp({ openApp, setThemePref, setWallpaper, closeSelf }) {
     services: 'store', mail: 'mail', contact: 'mail', resume: 'resume', settings: 'settings',
     recycle: 'recycle', copilot: 'copilot', calculator: 'calculator', calc: 'calculator',
     notepad: 'notepad', paint: 'paint', photos: 'photos', clock: 'clock',
+    minesweeper: 'minesweeper', mines: 'minesweeper', maps: 'maps', map: 'maps', taskmgr: 'taskmgr',
   }
 
   const run = (raw) => {
@@ -2301,6 +2799,7 @@ function TerminalApp({ openApp, setThemePref, setWallpaper, closeSelf }) {
       '  theme <dark|light|system>   wallpaper <blue|dark|pink|teal>',
       '  neofetch · systeminfo · ls · pwd · hostname · date · time · echo <text>',
       '  banner · clear (cls) · exit',
+      '  fullscreen · tour · bsod (easter egg — you have been warned)',
     )
     else if (cmd === 'about' || cmd === 'whoami') push('Md. Shohrab Hossain — Full-Stack Engineer at INFINISOFT TECHNOLOGY, Bangladesh (remote worldwide).')
     else if (cmd === 'projects') { push('Opening Projects…'); setTimeout(() => openApp('projects'), 300) }
@@ -2332,7 +2831,7 @@ function TerminalApp({ openApp, setThemePref, setWallpaper, closeSelf }) {
     else if (cmd === 'neofetch' || cmd === 'systeminfo') push(
       '        ████████        shohrab@SHOHRAB-PC',
       '        ████████        ───────────────────',
-      '        ████████        OS: ShohrabOS Portfolio Edition v1.1',
+      '        ████████        OS: ShohrabOS Portfolio Edition v1.3',
       '        ████████        Host: INFINISOFT TECHNOLOGY',
       '                        Kernel: React 19 + Tailwind CSS',
       '                        Shell: PowerShell (branded)',
@@ -2348,9 +2847,12 @@ function TerminalApp({ openApp, setThemePref, setWallpaper, closeSelf }) {
     else if (cmd === 'date') push(new Date().toDateString())
     else if (cmd === 'time') push(new Date().toLocaleTimeString())
     else if (cmd === 'echo') push(arg)
-    else if (cmd === 'ver') push('ShohrabOS [Version 1.1.0] — INFINISOFT TECHNOLOGY')
+    else if (cmd === 'ver') push('ShohrabOS [Version 1.3.0] — INFINISOFT TECHNOLOGY')
     else if (cmd === 'ipconfig') push('IPv4 Address: 192.168.1.36', 'Gateway:      infinisoftech.com', 'Status:       Available for work')
     else if (cmd === 'clear' || cmd === 'cls') { setLines([]); return }
+    else if (cmd === 'fullscreen') { push('Toggling full screen… (Esc to exit)'); setTimeout(() => onFullscreen && onFullscreen(), 250) }
+    else if (cmd === 'tour') { push('Starting the guided tour…'); setTimeout(() => onTour && onTour(), 300) }
+    else if (cmd === 'bsod') { push('Oh no.'); setLines((l) => [...l, ...out]); setTimeout(() => onBsod && onBsod(), 450); return }
     else if (cmd === 'exit') { push('Closing Terminal…'); setLines((l) => [...l, ...out]); setTimeout(() => closeSelf && closeSelf(), 350); return }
     else push(`'${cmd}' is not recognized as a command. Type "help".`)
 
@@ -2373,7 +2875,7 @@ function TerminalApp({ openApp, setThemePref, setWallpaper, closeSelf }) {
       }
     } else if (e.key === 'Tab') {
       e.preventDefault()
-      const commands = ['help', 'about', 'projects', 'skills', 'experience', 'services', 'contact', 'hire', 'open', 'theme', 'wallpaper', 'neofetch', 'systeminfo', 'clear', 'exit', 'banner', 'echo', 'date']
+      const commands = ['help', 'about', 'projects', 'skills', 'experience', 'services', 'contact', 'hire', 'open', 'theme', 'wallpaper', 'neofetch', 'systeminfo', 'clear', 'exit', 'banner', 'echo', 'date', 'fullscreen', 'tour', 'bsod']
       const match = commands.find((c) => c.startsWith(input.toLowerCase()) && input.trim())
       if (match) setInput(match + ' ')
     }
@@ -2651,10 +3153,30 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
   const [page, setPage] = useState(payload || 'Personalization')
   const [settingsQuery, setSettingsQuery] = useState('')
   const [helloOn, setHelloOn] = useState(true)
+  const [updateStage, setUpdateStage] = useState('idle') // idle | checking | done
+  const [updateProgress, setUpdateProgress] = useState(0)
+  const checkUpdates = () => {
+    setUpdateStage('checking')
+    setUpdateProgress(0)
+    const started = Date.now()
+    const timer = setInterval(() => {
+      const pct = Math.min(100, Math.round(((Date.now() - started) / 1600) * 100))
+      setUpdateProgress(pct)
+      if (pct >= 100) { clearInterval(timer); setUpdateStage('done'); playFx('notify') }
+    }, 90)
+  }
+  const themePacks = [
+    { name: 'Bloom Blue Light', wallpaper: 0, accent: '#0067c0', mode: 'light', note: 'Classic Windows blue' },
+    { name: 'Bloom Dark', wallpaper: 1, accent: '#8764b8', mode: 'dark', note: 'Deep blue night' },
+    { name: 'INFINISOFT Pink', wallpaper: 2, accent: '#c239b3', mode: 'dark', note: 'Brand pink-purple' },
+    { name: 'Teal Night', wallpaper: 3, accent: '#038387', mode: 'dark', note: 'Calm teal glow' },
+  ]
+  const applyThemePack = (pack) => { setWallpaper(pack.wallpaper); setAccent(pack.accent); setThemePref(pack.mode); playFx('snap') }
   useEffect(() => { if (payload) setPage(payload) }, [payload])
   const pages = [
     { label: 'Home', icon: Home }, { label: 'System', icon: Monitor }, { label: 'Personalization', icon: Palette },
-    { label: 'Apps', icon: LayoutGrid }, { label: 'Accounts', icon: User }, { label: 'About', icon: Info },
+    { label: 'Apps', icon: LayoutGrid }, { label: 'Accounts', icon: User },
+    { label: 'Windows Update', icon: RefreshCw }, { label: 'About', icon: Info },
   ]
   const accents = ['#0067c0', '#8764b8', '#c239b3', '#ca5010', '#107c10', '#038387', '#b4009e']
   return (
@@ -2681,6 +3203,14 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
         </div>
       </aside>
       <div className="thin-scroll min-w-0 flex-1 overflow-auto p-7 max-[700px]:p-4">
+        <div className="mb-5 flex gap-1.5 overflow-x-auto pb-1 min-[701px]:hidden">
+          {pages.map(({ label, icon: Icon }) => (
+            <button key={label} aria-label={`Settings ${label}`} onClick={() => setPage(label)}
+              className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-[12.5px] font-medium ring-1 transition ${page === label ? 'bg-[var(--accent)] text-white ring-transparent' : dark ? 'bg-white/8 ring-white/12' : 'bg-white ring-black/10'}`}>
+              <Icon size={14} /> {label}
+            </button>
+          ))}
+        </div>
         {page === 'Home' ? (
           <>
             <SectionTitle sub="Recommended settings and quick actions.">Home</SectionTitle>
@@ -2720,7 +3250,7 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
                 ['Processor', 'Full-Stack Engineer — Next.js · React · Node.js · Rust'],
                 ['Installed RAM', '9+ years of shipping real products'],
                 ['System type', 'Windows 11 portfolio experience in the browser'],
-                ['Edition', 'ShohrabOS Portfolio Edition v1.1'],
+                ['Edition', 'ShohrabOS Portfolio Edition v1.3'],
                 ['Organisation', 'INFINISOFT TECHNOLOGY · infinisoftech.com'],
               ].map(([k, v], i) => (
                 <div key={k} className={`grid grid-cols-[190px_1fr] gap-4 px-5 py-3 text-[13.5px] max-[640px]:grid-cols-1 max-[640px]:gap-0.5 ${i % 2 ? (dark ? 'bg-white/[.03]' : 'bg-black/[.025]') : ''}`}>
@@ -2730,7 +3260,7 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
             </Card>
             <h3 className="mb-3 mt-7 text-[14px] font-semibold">Storage</h3>
             <Card dark={dark} className="p-5">
-              <div className="flex justify-between text-[13px]"><span className="font-medium">Portfolio (D:)</span><span className="opacity-65">8 projects · 18 apps</span></div>
+              <div className="flex justify-between text-[13px]"><span className="font-medium">Portfolio (D:)</span><span className="opacity-65">8 projects · 21 apps</span></div>
               <div className={`mt-3 h-3 overflow-hidden rounded-full ${dark ? 'bg-white/12' : 'bg-black/10'}`}>
                 <div className="h-full w-[72%] rounded-full bg-[var(--accent)]" />
               </div>
@@ -2752,7 +3282,7 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
                     <span className="block truncate text-[14px] font-medium">{APPS[app].title}</span>
                     <span className="block text-[12px] opacity-60">{APPS[app].sub} · INFINISOFT</span>
                   </span>
-                  <span className="text-[12px] opacity-55">v1.1</span>
+                  <span className="text-[12px] opacity-55">v1.3</span>
                   <ChevronRight size={15} className="opacity-45" />
                 </Card>
               ))}
@@ -2789,6 +3319,51 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
               <GhostBtn dark={dark} onClick={() => openApp('mail')}><Mail size={15} /> Email Shohrab</GhostBtn>
             </div>
           </>
+        ) : page === 'Windows Update' ? (
+          <>
+            <SectionTitle sub="Keep ShohrabOS up to date.">Windows Update</SectionTitle>
+            <Card dark={dark} className="p-6">
+              <div className="flex flex-wrap items-center gap-5">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[var(--accent)]/12 text-[var(--accent)]">
+                  {updateStage === 'done' ? <Check size={28} /> : <RefreshCw size={28} className={updateStage === 'checking' ? 'animate-spin' : ''} />}
+                </span>
+                <div className="min-w-[220px] flex-1">
+                  <div className="text-[17px] font-semibold">
+                    {updateStage === 'checking' ? `Checking for updates… ${updateProgress}%`
+                      : updateStage === 'done' ? "You're up to date · ShohrabOS 1.3.0"
+                      : 'ShohrabOS 1.3.0 is installed'}
+                  </div>
+                  <div className="text-[13px] opacity-65">
+                    {updateStage === 'done' ? 'Last checked just now · INFINISOFT TECHNOLOGY' : 'Sound, Snap Assist, tour, Minesweeper, Maps and PWA included.'}
+                  </div>
+                  {updateStage === 'checking' && (
+                    <div className={`mt-3 h-2 overflow-hidden rounded-full ${dark ? 'bg-white/12' : 'bg-black/10'}`}>
+                      <div className="h-full rounded-full bg-[var(--accent)] transition-all" style={{ width: `${updateProgress}%` }} />
+                    </div>
+                  )}
+                </div>
+                <PrimaryBtn onClick={checkUpdates}>{updateStage === 'checking' ? 'Checking…' : 'Check for updates'}</PrimaryBtn>
+              </div>
+            </Card>
+            <h3 className="mb-3 mt-7 text-[14px] font-semibold">Update history</h3>
+            <div className="space-y-1.5">
+              {[
+                ['ShohrabOS 1.3.0 — WOW update', 'Sound FX, night light, Snap Assist, clipboard, emoji, guided tour, Minesweeper, Maps, theme packs, PWA install'],
+                ['ShohrabOS 1.2.1 — Full screen everywhere', 'Lock-screen pill, Start footer, tray and right-click menus; Netlify badge removed'],
+                ['ShohrabOS 1.1.1 — Snap Layouts fix', 'Flyout survives the real mouse path; 45 functional tests'],
+                ['ShohrabOS 1.1.0 — Everything functional', '19 apps, real Edge site, branded Terminal, Task Manager, power menu'],
+                ['ShohrabOS 1.0.0 — First desktop', 'Lock screen, Start, Explorer, theme follows your PC'],
+              ].map(([title, desc]) => (
+                <Card key={title} dark={dark} className="flex items-start gap-4 px-5 py-4">
+                  <Check size={17} className="mt-0.5 shrink-0 text-emerald-500" />
+                  <span>
+                    <span className="block text-[14px] font-medium">{title}</span>
+                    <span className="block text-[12.5px] opacity-65">{desc}</span>
+                  </span>
+                </Card>
+              ))}
+            </div>
+          </>
         ) : page === 'About' ? (
           <>
             <SectionTitle sub="Portfolio OS — built with React and Tailwind CSS">About</SectionTitle>
@@ -2796,7 +3371,7 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
               <WindowsLogo size={64} />
               <div>
                 <div className="text-[20px] font-semibold">ShohrabOS</div>
-                <div className="text-[13px] opacity-65">Portfolio Edition · Version 1.1</div>
+                <div className="text-[13px] opacity-65">Portfolio Edition · Version 1.3</div>
                 <div className="mt-1 text-[13px] opacity-65">A Windows 11 desktop experience in the browser.</div>
               </div>
             </Card>
@@ -2807,7 +3382,7 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
                 ['Website', 'infinisoftech.com'],
                 ['LinkedIn', 'linkedin.com/in/md-shohrab-hossain-dev'],
                 ['GitHub', 'github.com/engsiam'],
-                ['Version', '1.1.0'],
+                ['Version', '1.3.0'],
                 ['Copyright', `© ${new Date().getFullYear()} Md. Shohrab Hossain. All rights reserved.`],
               ].map(([k, v], i) => (
                 <div key={k} className={`grid grid-cols-[170px_1fr] gap-4 px-5 py-3 text-[13.5px] max-[560px]:grid-cols-1 max-[560px]:gap-0.5 ${i % 2 ? (dark ? 'bg-white/[.03]' : 'bg-black/[.025]') : ''}`}>
@@ -2819,7 +3394,25 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
         ) : (
           <>
             <SectionTitle sub="Make this desktop yours — changes apply instantly.">Personalization</SectionTitle>
-            <h3 className="mb-3 text-[14px] font-semibold">Background</h3>
+            <h3 className="mb-1 text-[14px] font-semibold">Theme packs</h3>
+            <p className="mb-3 text-[12.5px] opacity-65">One click sets wallpaper, accent colour and mode together.</p>
+            <div className="grid grid-cols-4 gap-3 max-[820px]:grid-cols-2">
+              {themePacks.map((pack) => (
+                <button key={pack.name} aria-label={`Theme pack ${pack.name}`} onClick={() => applyThemePack(pack)}
+                  className="overflow-hidden rounded-lg text-left ring-2 ring-transparent transition hover:ring-[var(--accent)]">
+                  <span className="relative block h-[72px]" style={{ background: WALLPAPERS[pack.wallpaper].base }}>
+                    <span className="absolute -right-5 -top-7 h-24 w-24 rounded-full opacity-70 blur-xl" style={{ background: WALLPAPERS[pack.wallpaper].blobs[0] }} />
+                    <span className="absolute bottom-2 left-2 h-4 w-4 rounded-full ring-2 ring-white/70" style={{ background: pack.accent }} />
+                    <span className="absolute bottom-2 right-2 rounded bg-black/35 px-1.5 py-0.5 text-[10px] font-medium capitalize text-white">{pack.mode}</span>
+                  </span>
+                  <span className={`block px-2.5 py-2 ${dark ? 'bg-white/8' : 'bg-white'}`}>
+                    <span className="block text-[12px] font-semibold">{pack.name}</span>
+                    <span className="block text-[11px] opacity-60">{pack.note}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+            <h3 className="mb-3 mt-7 text-[14px] font-semibold">Background</h3>
             <div className="grid grid-cols-4 gap-3 max-[820px]:grid-cols-2">
               {WALLPAPERS.map((wp, i) => (
                 <button key={wp.name} onClick={() => setWallpaper(i)} className={`overflow-hidden rounded-lg text-left ring-2 transition ${wallpaper === i ? 'ring-[var(--accent)]' : 'ring-transparent hover:ring-black/20'}`}>
@@ -3030,8 +3623,14 @@ function CalculatorApp({ dark }) {
   }
   const keys = ['%', 'C', '⌫', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '±', '0', '.', '=']
   return (
-    <div className="flex h-full min-h-[520px] flex-col p-4">
-      <div className="px-2 pt-2 text-[13px] font-medium opacity-70">Standard</div>
+    <div className="flex h-full min-h-[480px] flex-col p-4">
+      <div className="flex items-center gap-2.5 px-1 pt-1">
+        <img src="/shohrab.jpg" alt="Md. Shohrab Hossain" className="h-9 w-9 rounded-full object-cover ring-2 ring-[var(--accent)]/50" />
+        <span className="leading-tight">
+          <span className="block text-[13px] font-semibold">Standard</span>
+          <span className="block text-[11px] opacity-60">ShohrabOS Calculator · INFINISOFT</span>
+        </span>
+      </div>
       <div className="flex flex-1 flex-col items-end justify-end px-2 pb-4">
         <div className="text-[13px] opacity-55">{acc !== null && op ? `${acc} ${op}` : ''}</div>
         <div className="max-w-full truncate text-[52px] font-semibold leading-tight">{display}</div>
@@ -3172,7 +3771,7 @@ function PaintApp({ dark }) {
       <div className={`flex-1 overflow-auto p-4 ${dark ? 'bg-black/30' : 'bg-zinc-200/70'}`}>
         <canvas
           ref={canvasRef} width={1100} height={640}
-          onPointerDown={start} onPointerMove={move}
+          onPointerDown={start} onPointerMove={move} style={{ touchAction: 'none' }}
           onPointerUp={() => { drawing.current = false }} onPointerLeave={() => { drawing.current = false }}
           className="mx-auto block h-auto w-full max-w-[980px] cursor-crosshair touch-none rounded-sm bg-white shadow-lg"
         />
@@ -3191,7 +3790,7 @@ function PhotosApp({ dark }) {
   const [photoStatus, setPhotoStatus] = useState('')
   const [zoom, setZoom] = useState(1)
   const sharePhoto = async () => {
-    try { await navigator.clipboard.writeText(window.location.href) } catch { /* ignore */ }
+    if (window.__shohrabCopy) await window.__shohrabCopy(window.location.href, 'Photo link copied')
     setPhotoStatus(`Link to ${selected.name} copied`)
   }
   const deletePhoto = () => {
@@ -3353,6 +3952,181 @@ function ClockApp({ dark }) {
             <div className="text-[11.5px] opacity-55">{now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: tz })}</div>
           </Card>
         ))}
+      </div>
+    </div>
+  )
+}
+
+function MinesweeperApp({ dark }) {
+  const ROWS = 9
+  const COLS = 9
+  const MINES = 10
+  const emptyBoard = () => Array.from({ length: ROWS * COLS }, () => ({ mine: false, revealed: false, flagged: false, count: 0 }))
+  const [board, setBoard] = useState(emptyBoard)
+  const [started, setStarted] = useState(false)
+  const [status, setStatus] = useState('ready') // ready | playing | won | lost
+  const [seconds, setSeconds] = useState(0)
+  const [flagMode, setFlagMode] = useState(false)
+  useEffect(() => {
+    if (status !== 'playing') return
+    const t = setInterval(() => setSeconds((s) => Math.min(999, s + 1)), 1000)
+    return () => clearInterval(t)
+  }, [status])
+  const neighbors = (i) => {
+    const r = Math.floor(i / COLS)
+    const c = i % COLS
+    const out = []
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      if (!dr && !dc) continue
+      const nr = r + dr
+      const nc = c + dc
+      if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) out.push(nr * COLS + nc)
+    }
+    return out
+  }
+  const plant = (safeIdx) => {
+    const cells = emptyBoard()
+    const safe = new Set([safeIdx, ...neighbors(safeIdx)])
+    let placed = 0
+    while (placed < MINES) {
+      const i = Math.floor(Math.random() * ROWS * COLS)
+      if (safe.has(i) || cells[i].mine) continue
+      cells[i].mine = true
+      placed++
+    }
+    cells.forEach((cell, i) => { cell.count = neighbors(i).filter((n) => cells[n].mine).length })
+    return cells
+  }
+  const reveal = (cells, start) => {
+    const stack = [start]
+    while (stack.length) {
+      const i = stack.pop()
+      if (cells[i].revealed || cells[i].flagged) continue
+      cells[i] = { ...cells[i], revealed: true }
+      if (!cells[i].mine && cells[i].count === 0) neighbors(i).forEach((n) => { if (!cells[n].revealed) stack.push(n) })
+    }
+    return cells
+  }
+  const clickCell = (i) => {
+    if (flagMode) { flagCell({ preventDefault: () => {} }, i); return }
+    if (status === 'won' || status === 'lost') return
+    let cells = board.map((c) => ({ ...c }))
+    if (!started) {
+      cells = plant(i)
+      setStarted(true)
+      setStatus('playing')
+    }
+    if (cells[i].flagged || cells[i].revealed) return
+    if (cells[i].mine) {
+      cells = cells.map((c) => (c.mine ? { ...c, revealed: true } : c))
+      setBoard(cells)
+      setStatus('lost')
+      playFx('error')
+      return
+    }
+    cells = reveal(cells, i)
+    setBoard(cells)
+    playFx('click')
+    if (cells.filter((c) => c.revealed).length === ROWS * COLS - MINES) {
+      setStatus('won')
+      playFx('notify')
+    }
+  }
+  const flagCell = (e, i) => {
+    e.preventDefault()
+    if (status === 'won' || status === 'lost' || board[i].revealed) return
+    setBoard((prev) => prev.map((c, j) => (j === i ? { ...c, flagged: !c.flagged } : c)))
+    playFx('click')
+  }
+  const restart = () => {
+    setBoard(emptyBoard())
+    setStarted(false)
+    setStatus('ready')
+    setSeconds(0)
+  }
+  const flags = board.filter((c) => c.flagged).length
+  const numColors = ['', 'text-blue-500', 'text-emerald-500', 'text-red-500', 'text-violet-500', 'text-amber-600', 'text-teal-500', 'text-pink-500', 'text-zinc-500']
+  return (
+    <div className="mx-auto max-w-[440px] p-5">
+      <div className="flex items-center justify-between">
+        <SectionTitle sub="9 × 9 · 10 mines · first click is always safe">Minesweeper</SectionTitle>
+        <button aria-label="Restart game" onClick={restart} className="mb-4 flex items-center gap-2 rounded-md bg-[var(--accent)] px-3.5 py-2 text-[13px] font-medium text-white shadow-sm transition hover:brightness-90">
+          <RotateCw size={15} /> Restart
+        </button>
+      </div>
+      <div className={`flex items-center justify-between rounded-lg px-4 py-3 ring-1 ${dark ? 'bg-white/[.06] ring-white/10' : 'bg-white ring-black/[.06] shadow-sm'}`}>
+        <span className="flex items-center gap-2 text-[14px] font-semibold"><Bomb size={17} className="text-red-500" /> {MINES - flags}</span>
+        <span data-testid="minesweeper-status" className="text-[14px] font-semibold">
+          {status === 'won' ? '🎉 You win!' : status === 'lost' ? '💥 Boom! Game over' : status === 'playing' ? 'Good luck…' : 'Click a tile to start'}
+        </span>
+        <span className="flex items-center gap-2 text-[14px] font-semibold"><Timer size={17} className="text-[var(--accent)]" /> {seconds}s</span>
+      </div>
+      <div className="mt-4 grid grid-cols-9 gap-1" onContextMenu={(e) => e.preventDefault()}>
+        {board.map((cell, i) => (
+          <button
+            key={i}
+            aria-label={`Cell ${Math.floor(i / COLS) + 1} ${i % COLS + 1}${cell.flagged ? ' flagged' : ''}${cell.revealed ? ' revealed' : ''}`}
+            onClick={() => clickCell(i)}
+            onContextMenu={(e) => flagCell(e, i)}
+            className={`grid aspect-square place-items-center rounded-[5px] text-[15px] font-bold transition ${
+              cell.revealed
+                ? cell.mine
+                  ? 'bg-red-500 text-white'
+                  : dark ? 'bg-white/[.07]' : 'bg-black/[.05]'
+                : dark ? 'bg-white/16 shadow-sm hover:bg-white/24' : 'bg-zinc-300 shadow-sm hover:bg-zinc-200'
+            } ${cell.revealed && !cell.mine ? numColors[cell.count] : ''}`}
+          >
+            {cell.flagged && !cell.revealed ? '🚩' : cell.revealed ? (cell.mine ? '💣' : cell.count || '') : ''}
+          </button>
+        ))}
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <button aria-label="Flag mode" aria-pressed={flagMode} onClick={() => setFlagMode(!flagMode)}
+          className={`flex items-center gap-2 rounded-md px-3.5 py-2 text-[13px] font-medium transition ${flagMode ? 'bg-[var(--accent)] text-white shadow' : dark ? 'bg-white/10 hover:bg-white/16' : 'bg-white ring-1 ring-black/10'}`}>
+          <Flag size={15} /> Flag mode {flagMode ? 'on' : 'off'}
+        </button>
+        <p className="flex items-center gap-2 text-[12.5px] opacity-65">Tap reveals · right-click or Flag mode flags a mine.</p>
+      </div>
+    </div>
+  )
+}
+
+function MapsApp({ dark }) {
+  const places = [
+    { name: 'Dhaka', label: 'Dhaka, Bangladesh', lat: 23.8103, lon: 90.4125 },
+    { name: 'Gaibandha', label: 'Gaibandha, Bangladesh', lat: 25.3288, lon: 89.5433 },
+    { name: 'INFINISOFT', label: 'INFINISOFT TECHNOLOGY · infinisoftech.com', lat: 23.7806, lon: 90.4074 },
+  ]
+  const [place, setPlace] = useState(places[0])
+  const [span, setSpan] = useState(0.09)
+  const bbox = `${place.lon - span},${place.lat - span * 0.62},${place.lon + span},${place.lat + span * 0.62}`
+  const src = `https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(bbox)}&layer=mapnik&marker=${place.lat},${place.lon}`
+  return (
+    <div className="flex h-full min-h-[480px] flex-col">
+      <div className={`flex flex-wrap items-center gap-2 border-b px-4 py-3 ${dark ? 'border-white/10 bg-white/[.03]' : 'border-black/[.07] bg-black/[.02]'}`}>
+        <MapPin size={18} className="text-red-500" />
+        <span className="mr-1 text-[14px] font-semibold">{place.label}</span>
+        <span className="ml-auto flex flex-wrap items-center gap-1.5">
+          {places.map((p) => (
+            <button key={p.name} aria-label={`Map ${p.name}`} onClick={() => { setPlace(p); playFx('click') }}
+              className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium transition ${place.name === p.name ? 'bg-[var(--accent)] text-white shadow' : dark ? 'bg-white/10 hover:bg-white/16' : 'bg-white ring-1 ring-black/10 hover:bg-zinc-50'}`}>
+              {p.name}
+            </button>
+          ))}
+          <button aria-label="Zoom in" onClick={() => setSpan((v) => Math.max(0.012, v / 1.7))} className={`grid h-8 w-8 place-items-center rounded-md text-[16px] font-bold ${dark ? 'bg-white/10 hover:bg-white/16' : 'bg-white ring-1 ring-black/10'}`}>+</button>
+          <button aria-label="Zoom out" onClick={() => setSpan((v) => Math.min(0.6, v * 1.7))} className={`grid h-8 w-8 place-items-center rounded-md text-[16px] font-bold ${dark ? 'bg-white/10 hover:bg-white/16' : 'bg-white ring-1 ring-black/10'}`}>−</button>
+          <a href={`https://www.openstreetmap.org/?mlat=${place.lat}&mlon=${place.lon}#map=13/${place.lat}/${place.lon}`} target="_blank" rel="noreferrer"
+            className={`flex items-center gap-1 rounded-md px-3 py-1.5 text-[12.5px] font-medium ${dark ? 'bg-white/10 hover:bg-white/16' : 'bg-white ring-1 ring-black/10'}`}>
+            OpenStreetMap <ExternalLink size={13} />
+          </a>
+        </span>
+      </div>
+      <iframe title="Maps" src={src} className="min-h-0 w-full flex-1 border-0 bg-[#e8f0e3]" loading="lazy" />
+      <div className={`flex flex-wrap items-center gap-2 border-t px-4 py-2.5 text-[12.5px] ${dark ? 'border-white/10' : 'border-black/[.07]'}`}>
+        <span className="opacity-70">Shohrab works from Bangladesh, for clients worldwide.</span>
+        <a href="https://www.google.com/maps/search/?api=1&query=Dhaka+Bangladesh" target="_blank" rel="noreferrer" className="ml-auto flex items-center gap-1 font-medium text-[var(--accent)]">
+          Open in Google Maps <ExternalLink size={13} />
+        </a>
       </div>
     </div>
   )

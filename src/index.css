@@ -34,8 +34,8 @@ button { font-family: inherit; cursor: pointer; }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 @keyframes panelUp {
-  from { opacity: 0; transform: translate(-50%, 26px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 @keyframes panelLeft {
   from { opacity: 0; transform: translateX(-28px); }
@@ -89,4 +89,25 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
   background: rgba(28, 28, 28, .62);
   backdrop-filter: blur(50px) saturate(1.7);
   -webkit-backdrop-filter: blur(50px) saturate(1.7);
+}
+
+/* Mobile performance + fit */
+@media (max-width: 700px) {
+  .acrylic-light, .acrylic-dark { backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); }
+  .mica-light, .mica-dark { backdrop-filter: blur(12px) saturate(1.2); }
+  .taskbar-light, .taskbar-dark { backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5); }
+  .wallpaper-svg { display: none; }
+  .anim-win { animation-duration: .18s; }
+  .anim-panel-up, .anim-panel-left, .anim-panel-right { animation-duration: .2s; }
+  .win-shadow { box-shadow: 0 12px 36px rgba(0,0,0,.34), inset 0 0 0 1px rgba(255,255,255,.14); }
+  .panel-shadow { box-shadow: 0 10px 30px rgba(0,0,0,.3), inset 0 0 0 1px rgba(255,255,255,.16); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-win, .anim-panel-up, .anim-panel-left, .anim-panel-right, .anim-fade { animation: none; }
+}
+@media (max-width: 700px) {
+  .acrylic-dark { background: rgba(30, 30, 34, .94); }
+  .acrylic-light { background: rgba(243, 243, 243, .95); }
+  .taskbar-dark { background: rgba(26, 26, 30, .9); }
+  .taskbar-light { background: rgba(238, 238, 238, .92); }
 }
