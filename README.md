@@ -61,7 +61,41 @@ React + Tailwind CSS by **Md. Shohrab Hossain** (INFINISOFT TECHNOLOGY).
     in the visitor's localStorage (Settings → Privacy & analytics chart,
     clear button); events also go to `window.dataLayer` /
     `window.shohrabTrack` (gtag-ready) — no external tracker is loaded.
-- Verified with **82 Playwright functional tests**, zero console errors.
+- **v1.5 — fully dynamic + three operating systems**
+  - **Real email**: Mail, recruiter contact, booking and quote forms send
+    through Netlify Forms (hidden detection forms in `index.html`) *and*
+    store a copy in the admin inbox. Configure the notification email in
+    Netlify → Forms → Form notifications after deploy.
+  - **Book a call** (next 7 days, Dhaka-time slots, honest "request"
+    wording) and an **instant quote estimator** in the Services Store and
+    recruiter page — both land as leads.
+  - **Shared guestbook wall**, **live presence** ("N exploring now"),
+    **live chat with Shohrab** (Copilot → Chat tab), **newsletter**
+    subscribe + CSV export, and **real analytics** (app opens per day,
+    modes, countries — no PII, IPs hashed for rate limiting only).
+  - **Admin panel** (Settings → Admin, or `?admin`): first visit creates
+    a PIN (salted hash in Blobs, HMAC session token). Inbox, chat
+    replies + online toggle, analytics charts, guestbook moderation,
+    newsletter export, and live content — availability, announcement
+    banner, prices, featured project. Set the PIN immediately after
+    deploying, before sharing the link.
+  - **Linux mode** (`?mode=linux`, Terminal `linux`): Ubuntu/GNOME shell
+    — top bar with Activities + centred clock, left Dock (bottom on
+    mobile), Activities overview, GNOME window buttons, Aubergine
+    wallpaper and Yaru orange accent by default (your manual wallpaper
+    choice is never overridden).
+  - **Obvious OS switching**: lock-screen 3-way toggle
+    (Windows 11 / macOS / Linux), welcome-card + taskbar/Dock/menu-bar
+    "Switch OS" picker, first-sign-in tip toast, Settings, Terminal.
+  - Architecture: one Netlify Function (`netlify/functions/api.mjs`) +
+    Netlify Blobs + Netlify Forms — no new accounts, zero cost. Every
+    read has a static fallback; if Blobs is unavailable the function
+    falls back to in-memory storage and the site keeps working.
+    **Deploy zip must include** `dist/` contents at root **plus**
+    `netlify.toml` and `netlify/functions/` (and `package.json` so
+    `@netlify/blobs` bundles).
+- Verified with **Playwright functional tests (test.mjs–test9.mjs) +
+  API unit tests**, zero console errors.
 
 ![Snap Layouts](docs/snap-layouts.png)
 
@@ -75,8 +109,10 @@ npm run build    # production build in dist/
 
 ## Deploy
 
-Static site — `netlify.toml` is included (build `npm run build`, publish
-`dist`, SPA redirect). Any static host works.
+Netlify site — `netlify.toml` is included (build `npm run build`, publish
+`dist`, functions `netlify/functions`, SPA redirect). Manual zip deploys
+must include the `dist/` contents at the zip root plus `netlify.toml`,
+`netlify/functions/` and `package.json`.
 
 ## Author
 
@@ -85,6 +121,6 @@ Static site — `netlify.toml` is included (build `npm run build`, publish
 - LinkedIn: https://www.linkedin.com/in/md-shohrab-hossain-dev
 - GitHub: https://github.com/engsiam
 
-© 2026 Md. Shohrab Hossain · INFINISOFT TECHNOLOGY. Portfolio Edition v1.4.
+© 2026 Md. Shohrab Hossain · INFINISOFT TECHNOLOGY. Portfolio Edition v1.5.
 Windows is a trademark of Microsoft; this is an original recreation for
 portfolio purposes and is not affiliated with Microsoft.

@@ -19,6 +19,17 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='6' y='6' width='42' height='42' rx='4' fill='%230078d4'/%3E%3Crect x='52' y='6' width='42' height='42' rx='4' fill='%2300a2ed'/%3E%3Crect x='6' y='52' width='42' height='42' rx='4' fill='%2300a2ed'/%3E%3Crect x='52' y='52' width='42' height='42' rx='4' fill='%230078d4'/%3E%3C/svg%3E" />
   </head>
   <body>
+    <!-- Netlify Forms detection (hidden): real email inbox for contact/booking/quote/newsletter -->
+    <form name="contact" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="contact" />
+      <input name="bot-field" />
+      <input name="kind" /><input name="name" /><input name="email" />
+      <input name="subject" /><textarea name="message"></textarea><input name="meta" />
+    </form>
+    <form name="newsletter" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="newsletter" />
+      <input name="bot-field" /><input name="email" />
+    </form>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

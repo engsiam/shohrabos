@@ -135,3 +135,9 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
   .recruiter-root { height: auto !important; overflow: visible !important; }
   .reveal { opacity: 1 !important; transform: none !important; }
 }
+
+.linux-mode { font-family: Ubuntu, "Ubuntu Sans", Cantarell, "Segoe UI", system-ui, sans-serif; }
+.linux-mode .app-window { border-radius: 12px; }
+@media (max-width: 700px) {
+  .linux-mode .app-window { top: 36px !important; height: calc(100dvh - 116px) !important; }
+}

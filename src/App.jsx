@@ -14,6 +14,7 @@ import {
   Flag, Timer, QrCode, Volume1, Trophy, Apple, Printer, BarChart3, BadgeCheck,
   PenLine, Heart, Target, Pin, Rocket, Crown, Medal, Command, LogOut, MousePointerClick,
 } from 'lucide-react'
+import { api, submitLead, trackRemote, useContent, AvailabilityBadge, AnnouncementBanner, PresencePill, ContactForm, BookingPanel, QuotePanel, NewsletterForm, ChatPanel, AdminPanel } from './dynamic.jsx'
 
 const LINKS = {
   linkedin: 'https://www.linkedin.com/in/md-shohrab-hossain-dev',
@@ -75,6 +76,7 @@ function trackEvent(event, data = {}) {
   try {
     window.dataLayer = window.dataLayer || []
     window.dataLayer.push({ event, ...data })
+    if (['app_open','recruiter_mode','os_switch','share','tour_finish','achievement_unlock','guestbook_note'].includes(event)) trackRemote(event, data)
     if (typeof window.gtag === 'function') window.gtag('event', event, data)
   } catch { /* ignore */ }
 }
@@ -96,6 +98,7 @@ const ACHIEVEMENTS = [
   { id: 'mac-mode', name: 'Think different', desc: 'Switch ShohrabOS to Mac mode', icon: Apple },
   { id: 'shared', name: 'Spread the word', desc: 'Share a deep link to an app', icon: Share2 },
   { id: 'fullscreen', name: 'Full immersion', desc: 'Use full screen mode', icon: Maximize2 },
+  { id: 'os-hopper', name: 'OS Hopper', desc: 'Try Windows, macOS and Linux modes', icon: Layers },
 ]
 function readAchievements() {
   try { return JSON.parse(localStorage.getItem('shohrabos-achievements')) || {} } catch { return {} }
@@ -136,6 +139,7 @@ const WALLPAPERS = [
   { name: 'Bloom — Dark', base: 'linear-gradient(135deg,#1c2f52 0%,#12264d 40%,#081733 75%,#040b1e 100%)', blobs: ['#3d6db5', '#1e4a8f', '#0d2c63', '#050f28', '#5b93d8'] },
   { name: 'INFINISOFT — Pink Purple', base: 'linear-gradient(135deg,#f6c6e3 0%,#d97bc0 32%,#9b4dca 66%,#4c1d95 100%)', blobs: ['#ffd9f2', '#f08fd0', '#b45fe0', '#5b21b6', '#f9a8d4'] },
   { name: 'Bloom — Teal', base: 'linear-gradient(135deg,#a7e8dd 0%,#4fc4b5 34%,#128a7d 68%,#065f56 100%)', blobs: ['#d2fff4', '#6fd8c6', '#14a08d', '#04463f', '#99f6e4'] },
+  { name: 'Ubuntu — Aubergine', base: 'linear-gradient(135deg,#77216f 0%,#5e2750 38%,#2c001e 78%,#1a0013 100%)', blobs: ['#e95420', '#77216f', '#5e2750', '#2c001e', '#f47421'] },
 ]
 
 function WindowsLogo({ size = 22 }) {
@@ -488,6 +492,7 @@ export default function App() {
     if (params.has('wallpaper')) return Number(params.get('wallpaper'))
     const saved = localStorage.getItem('shohrabos-wallpaper')
     if (saved !== null) return Number(saved)
+    if (params.get('mode') === 'linux' || localStorage.getItem('shohrabos-os') === 'linux') return 4
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 1 : 0
   })
   const setWallpaper = (value) => { wallpaperManual.current = true; setWallpaperState(value); localStorage.setItem('shohrabos-wallpaper', String(value)) }
@@ -519,10 +524,6 @@ export default function App() {
   }, [quickState.sound, quickState.volume, quickState.nightLight])
   const [taskbarMenu, setTaskbarMenu] = useState(null)
   const [accent, setAccent] = useState(() => localStorage.getItem('shohrabos-accent') || '#0067c0')
-  useEffect(() => {
-    document.documentElement.style.setProperty('--accent', accent)
-    localStorage.setItem('shohrabos-accent', accent)
-  }, [accent])
   const [brightness, setBrightness] = useState(100)
   const [isFullscreen, setIsFullscreen] = useState(false)
   useEffect(() => {
@@ -555,20 +556,40 @@ export default function App() {
   const [installPrompt, setInstallPrompt] = useState(null)
   const [osMode, setOsModeState] = useState(() => {
     const m = params.get('mode')
-    if (m === 'mac' || m === 'windows') return m
-    return localStorage.getItem('shohrabos-os') === 'mac' ? 'mac' : 'windows'
+    if (m === 'mac' || m === 'windows' || m === 'linux') return m
+    const saved = localStorage.getItem('shohrabos-os')
+    return saved === 'mac' || saved === 'linux' ? saved : 'windows'
   })
   const [recruiter, setRecruiter] = useState(params.get('mode') === 'recruiter')
   const [achievements, setAchievements] = useState(readAchievements)
   const [achievementToast, setAchievementToast] = useState(null)
   const achievementTimer = useRef(null)
   const mac = osMode === 'mac'
+  const linux = osMode === 'linux'
+  useEffect(() => {
+    document.documentElement.style.setProperty('--accent', osMode === 'linux' ? '#e95420' : accent)
+    localStorage.setItem('shohrabos-accent', accent)
+  }, [accent, osMode])
+  const [osPicker, setOsPicker] = useState(false)
   const setOsMode = (mode) => {
     setOsModeState(mode)
     localStorage.setItem('shohrabos-os', mode)
     setPanel(null)
     trackEvent('os_switch', { mode })
     if (mode === 'mac') unlockAchievement('mac-mode')
+    try {
+      const visited = new Set(JSON.parse(localStorage.getItem('shohrabos-os-visited') || '[]'))
+      visited.add(mode)
+      localStorage.setItem('shohrabos-os-visited', JSON.stringify([...visited]))
+      if (visited.has('windows') && visited.has('mac') && visited.has('linux')) unlockAchievement('os-hopper')
+    } catch { /* ignore */ }
+    // Linux gets its Aubergine wallpaper by default; switching back restores
+    // the system default — only when the user never picked a wallpaper.
+    if (!wallpaperManual.current) {
+      if (mode === 'linux') setWallpaperState(4)
+      else if (wallpaper === 4) setWallpaperState(systemDark ? 1 : 0)
+    }
+    setOsPicker(false)
     playFx('snap')
   }
   const enterRecruiter = () => {
@@ -633,6 +654,14 @@ export default function App() {
   useEffect(() => {
     if (params.get('mode') === 'recruiter') { unlockAchievement('recruiter'); trackEvent('recruiter_mode') }
     if (params.get('mode') === 'mac') unlockAchievement('mac-mode')
+    if (['windows', 'mac', 'linux'].includes(params.get('mode'))) {
+      try {
+        const visited = new Set(JSON.parse(localStorage.getItem('shohrabos-os-visited') || '[]'))
+        visited.add(params.get('mode'))
+        localStorage.setItem('shohrabos-os-visited', JSON.stringify([...visited]))
+        if (visited.size >= 3) unlockAchievement('os-hopper')
+      } catch { /* ignore */ }
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const shareDeepLink = (app) => {
@@ -731,8 +760,8 @@ export default function App() {
 
   useEffect(() => {
     if (!locked && windows.length === 0) {
-      const startApp = params.get('app')
-      if (startApp && APPS[startApp]) openApp(startApp)
+      const startApp = params.has('admin') ? 'settings' : params.get('app')
+      if (startApp && APPS[startApp]) openApp(startApp, params.has('admin') ? { payload: 'Admin' } : {})
       else if (params.get('screen') === 'desktop' && params.get('clean') !== '1') openApp('about')
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -793,7 +822,7 @@ export default function App() {
       setLockStage('lock')
       if (!quickState.focus) { setToast(true); playFx('notify') }
       setTimeout(() => setToast(false), 7000)
-      setTimeout(() => openApp(params.get('app') && APPS[params.get('app')] ? params.get('app') : 'about'), 350)
+      setTimeout(() => openApp(params.has('admin') ? 'settings' : (params.get('app') && APPS[params.get('app')] ? params.get('app') : 'about'), params.has('admin') ? { payload: 'Admin' } : {}), 350)
     }, 900)
   }
 
@@ -900,7 +929,25 @@ export default function App() {
                 </div>
                 <ChevronRight size={18} className="ml-2 text-white/80" />
               </div>
-              <p className="mt-8 animate-pulse text-sm text-white/90 drop-shadow">Click anywhere or press Enter to sign in</p>
+              <div className="mt-7" onClick={(e) => e.stopPropagation()}>
+                <div className="mb-2 text-[12px] font-semibold uppercase tracking-[.18em] text-white/85 drop-shadow">Choose your OS</div>
+                <div data-testid="lock-os-toggle" role="group" aria-label="Choose your OS" className="flex rounded-full bg-black/35 p-1.5 shadow-2xl backdrop-blur-xl ring-1 ring-white/35">
+                  <button aria-label="Windows 11" aria-pressed={osMode === 'windows'} onClick={() => setOsMode('windows')}
+                    className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-[13.5px] font-semibold transition max-[560px]:px-3 max-[560px]:text-[12.5px] ${osMode === 'windows' ? 'bg-white text-zinc-900 shadow' : 'text-white hover:bg-white/15'}`}>
+                    <WindowsLogo size={17} /> Windows 11
+                  </button>
+                  <button aria-label="macOS" aria-pressed={osMode === 'mac'} onClick={() => setOsMode('mac')}
+                    className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-[13.5px] font-semibold transition max-[560px]:px-3 max-[560px]:text-[12.5px] ${osMode === 'mac' ? 'bg-white text-zinc-900 shadow' : 'text-white hover:bg-white/15'}`}>
+                    <Apple size={17} /> macOS
+                  </button>
+                  <button aria-label="Linux" aria-pressed={osMode === 'linux'} onClick={() => setOsMode('linux')}
+                    className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-[13.5px] font-semibold transition max-[560px]:px-3 max-[560px]:text-[12.5px] ${osMode === 'linux' ? 'bg-white text-zinc-900 shadow' : 'text-white hover:bg-white/15'}`}>
+                    <span className="grid h-[17px] w-[17px] place-items-center rounded-full bg-[#e95420] text-[10px] font-black text-white">◉</span> Linux
+                  </button>
+                </div>
+                <p className="mt-2.5 text-[12px] text-white/85 drop-shadow">Same portfolio, three operating systems — switch anytime.</p>
+              </div>
+              <p className="mt-6 animate-pulse text-sm text-white/90 drop-shadow">Click anywhere or press Enter to sign in</p>
             </div>
           ) : (
             <div className="anim-fade flex flex-col items-center">
@@ -942,7 +989,7 @@ export default function App() {
   return (
     <div
       data-os={osMode}
-      className={`relative h-full w-full overflow-hidden ${mac ? 'mac-mode' : ''} ${dark ? 'text-zinc-100' : 'text-zinc-900'}`}
+      className={`relative h-full w-full overflow-hidden ${mac ? 'mac-mode' : ''} ${linux ? 'linux-mode' : ''} ${dark ? 'text-zinc-100' : 'text-zinc-900'}`}
       onClick={() => { setContextMenu(null); setTaskbarMenu(null) }}
       onContextMenu={(e) => {
         if (e.target === e.currentTarget || e.target.closest('[data-desktop]')) {
@@ -953,13 +1000,15 @@ export default function App() {
       }}
     >
       <Wallpaper index={wallpaper} />
+      <AnnouncementBanner dark={dark} topClass={mac || linux ? 'top-11' : 'top-3'} />
+      {!mac && !linux && <div className="absolute left-[104px] top-4 z-[120] hidden lg:block"><PresencePill /></div>}
       {brightness < 100 && <div className="pointer-events-none absolute inset-0 z-[240] bg-black" style={{ opacity: (100 - brightness) / 160 }} />}
       {quickState.nightLight && (
         <div data-testid="night-light-overlay" className="pointer-events-none absolute inset-0 z-[245]" style={{ background: 'rgba(255,138,0,0.20)', mixBlendMode: 'multiply' }} />
       )}
 
       {/* Desktop icons */}
-      <div data-desktop className={`absolute inset-0 ${mac ? 'bottom-[92px] top-7' : 'bottom-14'}`} onClick={() => { setPanel(null); setSelectedIcon(null) }}>
+      <div data-desktop className={`absolute inset-0 ${mac ? 'bottom-[92px] top-7' : linux ? 'bottom-2 top-8 min-[701px]:left-[68px] max-[700px]:bottom-[76px]' : 'bottom-14'}`} onClick={() => { setPanel(null); setSelectedIcon(null) }}>
         <div key={refreshKey} className={`grid w-fit grid-flow-col grid-rows-5 gap-x-1 gap-y-1 p-3 max-[700px]:grid-rows-4 max-[700px]:p-2 ${mac ? 'ml-auto' : ''}`}>
           {desktopIcons.map((app) => (
             <button
@@ -987,7 +1036,7 @@ export default function App() {
 
         {/* Desktop welcome card */}
         {welcomeVisible && (
-        <div className={`absolute ${mac ? "left-5 top-12" : "right-5 top-5"} hidden w-[320px] rounded-2xl bg-black/25 p-5 text-white shadow-2xl backdrop-blur-xl ring-1 ring-white/25 xl:block`}>
+        <div className={`absolute ${mac ? "left-5 top-12" : linux ? "right-5 top-12" : "right-5 top-5"} hidden w-[320px] rounded-2xl bg-black/25 p-5 text-white shadow-2xl backdrop-blur-xl ring-1 ring-white/25 xl:block`}>
           <button aria-label="Close welcome card" onClick={(e) => { e.stopPropagation(); setWelcomeVisible(false) }} className="absolute right-2.5 top-2.5 rounded-md p-1.5 text-white/75 hover:bg-white/15 hover:text-white">
             <X size={14} />
           </button>
@@ -998,6 +1047,7 @@ export default function App() {
               <div className="text-xs text-white/85">Full-Stack Engineer · Bangladesh</div>
             </div>
           </div>
+          <div className="mt-3"><AvailabilityBadge dark /></div>
           <p className="mt-3 text-[13px] leading-relaxed text-white/92">
             I build websites, web apps and AI automation that grow revenue. Open <b>Projects</b> or press the Start button to explore.
           </p>
@@ -1006,6 +1056,7 @@ export default function App() {
             <button onClick={(e) => { e.stopPropagation(); openApp('mail') }} className="rounded-md bg-white/20 px-3.5 py-1.5 text-[13px] font-medium ring-1 ring-white/40 hover:bg-white/30">Hire me</button>
             <button onClick={(e) => { e.stopPropagation(); startTour() }} className="flex items-center gap-1.5 rounded-md bg-white/20 px-3.5 py-1.5 text-[13px] font-medium ring-1 ring-white/40 hover:bg-white/30"><Play size={13} /> Take a tour</button>
             <button onClick={(e) => { e.stopPropagation(); enterRecruiter() }} className="flex items-center gap-1.5 rounded-md bg-gradient-to-r from-pink-500 to-purple-600 px-3.5 py-1.5 text-[13px] font-semibold ring-1 ring-white/40 hover:brightness-110"><BadgeCheck size={13} /> 30-second portfolio</button>
+            <button aria-label="Switch operating system" onClick={(e) => { e.stopPropagation(); setOsPicker(true) }} className="flex items-center gap-1.5 rounded-md bg-white text-[13px] font-bold text-zinc-900 px-3.5 py-1.5 shadow ring-1 ring-white/60 hover:bg-zinc-100"><Layers size={13} /> Switch OS: {mac ? 'macOS' : linux ? 'Linux' : 'Windows'}</button>
           </div>
         </div>
         )}
@@ -1057,12 +1108,12 @@ export default function App() {
       ))}
 
       {/* Panels */}
-      {panel === 'start' && mac && (
-        <Launchpad dark={dark} openApp={openApp} onClose={() => setPanel(null)} />
+      {panel === 'start' && (mac || linux) && (
+        <Launchpad dark={dark} openApp={openApp} onClose={() => setPanel(null)} linux={linux} windows={windows} />
       )}
-      {panel === 'start' && !mac && (
+      {panel === 'start' && !mac && !linux && (
         <StartMenu dark={dark} openApp={openApp} onSearch={() => setPanel('search')} isFullscreen={isFullscreen} onFullscreen={toggleFullscreen}
-          onRecruiter={enterRecruiter} onMac={() => setOsMode('mac')}
+          onRecruiter={enterRecruiter} onMac={() => setOsPicker(true)}
           onTour={startTour} onShortcuts={() => setPanel('shortcuts')}
           installPrompt={installPrompt} onInstall={async () => { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice.catch(() => {}); setInstallPrompt(null) }}
           onPower={(action) => {
@@ -1297,17 +1348,61 @@ export default function App() {
       )}
 
       {toast && !quickState.focus && (
-        <button
-          onClick={() => { setToast(false); openApp('about') }}
-          className={`panel-shadow anim-panel-right absolute bottom-[68px] right-3 z-[215] flex w-[330px] max-w-[calc(100vw-24px)] items-start gap-3 rounded-xl p-4 text-left ${dark ? 'acrylic-dark' : 'acrylic-light'}`}
+        <div
+          className={`panel-shadow anim-panel-right absolute bottom-[68px] right-3 z-[215] flex w-[340px] max-w-[calc(100vw-24px)] items-start gap-3 rounded-xl p-4 text-left ${dark ? 'acrylic-dark' : 'acrylic-light'}`}
         >
           <img src="/shohrab.jpg" alt="" className="h-11 w-11 rounded-full object-cover" />
-          <span>
+          <span className="min-w-0">
             <span className="block text-[13.5px] font-semibold">Welcome to ShohrabOS</span>
-            <span className="mt-0.5 block text-[12.5px] leading-snug opacity-75">Press Start, open Projects, or ask Copilot about Shohrab. Win+E opens Explorer, Alt+Tab switches apps.</span>
+            <span className="mt-0.5 block text-[12.5px] leading-snug opacity-75">Tip: switch between Windows, macOS and Linux anytime — same portfolio, three operating systems.</span>
+            <span className="mt-2.5 flex gap-2">
+              <button onClick={() => { setToast(false); setOsPicker(true) }} className="flex items-center gap-1.5 rounded-md bg-[var(--accent)] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:brightness-90">
+                <Layers size={13} /> Switch OS
+              </button>
+              <button onClick={() => { setToast(false); openApp('projects') }} className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium ring-1 ${dark ? 'ring-white/20 hover:bg-white/10' : 'ring-black/12 hover:bg-black/5'}`}>View projects</button>
+            </span>
           </span>
-          <X size={15} className="ml-auto shrink-0 opacity-60" onClick={(e) => { e.stopPropagation(); setToast(false) }} />
-        </button>
+          <button aria-label="Dismiss welcome tip" onClick={() => setToast(false)} className="ml-auto shrink-0 rounded-md p-1 opacity-60 hover:opacity-100"><X size={15} /></button>
+        </div>
+      )}
+
+      {linux && (
+        <>
+          <LinuxTopBar dark={dark} now={now} windows={windows} openApp={openApp}
+            onActivities={() => setPanel(panel === 'start' ? null : 'start')}
+            onCalendar={() => setPanel(panel === 'calendar' ? null : 'calendar')}
+            onSystem={() => setPanel(panel === 'quick' ? null : 'quick')}
+            onSwitchOS={() => setOsPicker(true)} panel={panel} />
+          <LinuxDock dark={dark} windows={windows} openApp={openApp}
+            onShowApps={() => setPanel(panel === 'start' ? null : 'start')}
+            showAppsActive={panel === 'start'}
+            onSwitchOS={() => setOsPicker(true)} />
+        </>
+      )}
+
+      {osPicker && (
+        <div data-testid="os-picker" className="anim-fade absolute inset-0 z-[238] grid place-items-center bg-black/45 p-4 backdrop-blur-md" onClick={() => setOsPicker(false)}>
+          <div className={`w-[min(560px,94vw)] rounded-3xl p-6 shadow-2xl ring-1 ${dark ? 'acrylic-dark text-zinc-100 ring-white/15' : 'acrylic-light text-zinc-900 ring-black/10'}`} onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-center text-[20px] font-bold">Choose your operating system</h2>
+            <p className="mt-1 text-center text-[13px] opacity-65">Same portfolio, three desktops. Every app keeps working.</p>
+            <div className="mt-5 grid grid-cols-3 gap-3 max-[560px]:grid-cols-1">
+              {[
+                ['windows', 'Windows 11', 'Start · taskbar · Snap', <WindowsLogo key="w" size={36} />],
+                ['mac', 'macOS', 'Menu bar · Dock · Launchpad', <Apple key="m" size={36} />],
+                ['linux', 'Linux', 'Ubuntu · Activities · Dock', <span key="l" className="grid h-9 w-9 place-items-center rounded-full bg-[#e95420] text-[17px] font-black text-white">◉</span>],
+              ].map(([mode, label, desc, icon]) => (
+                <button key={mode} aria-label={`Switch to ${label}`} aria-pressed={osMode === mode} onClick={() => setOsMode(mode)}
+                  className={`flex flex-col items-center gap-1.5 rounded-2xl p-5 text-center ring-2 transition hover:-translate-y-0.5 ${osMode === mode ? 'ring-[var(--accent)]' : dark ? 'ring-white/12 hover:ring-white/30' : 'ring-black/10 hover:ring-black/25'} ${dark ? 'bg-white/[.05]' : 'bg-white shadow-sm'}`}>
+                  {icon}
+                  <span className="font-bold">{label}</span>
+                  <span className="text-[11.5px] opacity-60">{desc}</span>
+                  {osMode === mode && <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10.5px] font-bold text-white">Current</span>}
+                </button>
+              ))}
+            </div>
+            <button onClick={() => setOsPicker(false)} className={`mt-5 w-full rounded-xl py-2.5 text-[13.5px] font-semibold ring-1 ${dark ? 'ring-white/15 hover:bg-white/10' : 'ring-black/10 hover:bg-black/5'}`}>Keep {mac ? 'macOS' : linux ? 'Linux' : 'Windows 11'}</button>
+          </div>
+        </div>
       )}
 
       {mac && (
@@ -1317,6 +1412,7 @@ export default function App() {
             onRecruiter={enterRecruiter} onTour={startTour} onFullscreen={toggleFullscreen}
             isFullscreen={isFullscreen} onLock={() => { setPanel(null); setLocked(true) }}
             onSwitchWindows={() => setOsMode('windows')}
+            onSwitchOS={() => setOsPicker(true)}
             onSpotlight={() => setPanel(panel === 'search' ? null : 'search')}
             onControlCenter={() => setPanel(panel === 'quick' ? null : 'quick')}
             onCalendar={() => setPanel(panel === 'calendar' ? null : 'calendar')}
@@ -1330,12 +1426,13 @@ export default function App() {
             onLaunchpad={() => setPanel(panel === 'start' ? null : 'start')}
             launchpadActive={panel === 'start'}
             onRecruiter={enterRecruiter}
+            onSwitchWindows={() => setOsPicker(true)}
           />
         </>
       )}
 
       {/* Taskbar */}
-      {!mac && (
+      {!mac && !linux && (
       <div
         className={`absolute inset-x-0 bottom-0 z-[200] flex h-14 items-center px-2 ${dark ? 'taskbar-dark' : 'taskbar-light'} border-t ${dark ? 'border-white/10' : 'border-black/10'}`}
         onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); setTaskbarMenu({ x: Math.min(e.clientX, window.innerWidth - 250), y: window.innerHeight - 190 }) }}
@@ -1396,6 +1493,13 @@ export default function App() {
         </div>
 
         <div className="ml-auto flex items-center gap-0.5">
+          <button
+            onClick={(e) => { e.stopPropagation(); setOsPicker(true) }}
+            className={`flex items-center gap-1.5 rounded-md px-2.5 py-2 text-[12px] font-semibold ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}
+            title="Switch operating system (Windows / macOS / Linux)" aria-label="Switch operating system"
+          >
+            <Apple size={16} /> <span className="hidden min-[1500px]:inline">Switch OS</span>
+          </button>
           <button
             onClick={(e) => { e.stopPropagation(); setPanel(panel === 'emoji' ? null : 'emoji') }}
             className={`hidden rounded-md p-2 sm:block ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'} ${panel === 'emoji' ? (dark ? 'bg-white/12' : 'bg-black/8') : ''}`}
@@ -1552,6 +1656,7 @@ function ClipboardPanel({ dark, items, setItems, copyWithToast }) {
 
 function AppWindow({ win, dark, accent, onFocus, onClose, onPatch, onSnap, onShake, osMode = 'windows', onShare, children }) {
   const mac = osMode === 'mac'
+  const linux = osMode === 'linux'
   const meta = APPS[win.app]
   const dragRef = useRef(null)
   const [snapHover, setSnapHover] = useState(false)
@@ -1683,12 +1788,14 @@ function AppWindow({ win, dark, accent, onFocus, onClose, onPatch, onSnap, onSha
   const style = win.max
     ? (mac
       ? { left: 0, top: 28, width: '100%', height: 'calc(100% - 104px)', zIndex: win.z }
-      : { left: 0, top: 0, width: '100%', height: 'calc(100% - 56px)', zIndex: win.z })
-    : { left: win.x, top: mac ? Math.max(32, win.y) : win.y, width: win.w, height: win.h, zIndex: win.z }
+      : linux
+        ? { left: 0, top: 32, width: '100%', height: 'calc(100% - 32px)', zIndex: win.z }
+        : { left: 0, top: 0, width: '100%', height: 'calc(100% - 56px)', zIndex: win.z })
+    : { left: win.x, top: mac || linux ? Math.max(36, win.y) : win.y, width: win.w, height: win.h, zIndex: win.z }
 
   return (
     <section
-      className={`app-window anim-win win-shadow absolute flex flex-col overflow-hidden ${win.max && !mac ? 'rounded-none' : mac ? 'rounded-xl' : 'rounded-lg'} ${dark ? 'mica-dark text-zinc-100' : 'mica-light text-zinc-900'}`}
+      className={`app-window anim-win win-shadow absolute flex flex-col overflow-hidden ${win.max && !mac && !linux ? 'rounded-none' : mac || linux ? 'rounded-xl' : 'rounded-lg'} ${dark ? 'mica-dark text-zinc-100' : 'mica-light text-zinc-900'}`}
       style={style}
       onPointerDown={onFocus}
       onClick={(e) => e.stopPropagation()}
@@ -1713,9 +1820,9 @@ function AppWindow({ win, dark, accent, onFocus, onClose, onPatch, onSnap, onSha
         ) : (
           <AppGlyph app={win.app} size={20} />
         )}
-        <div className={`min-w-0 flex-1 truncate text-[13px] ${mac ? 'text-center font-semibold' : ''}`}>
-          <span className="font-medium">{mac && win.app === 'explorer' ? 'Finder' : meta.title}</span>
-          {!mac && <span className="opacity-60"> — {meta.sub}</span>}
+        <div className={`min-w-0 flex-1 truncate text-[13px] ${mac || linux ? 'text-center font-semibold' : ''}`}>
+          <span className="font-medium">{mac && win.app === 'explorer' ? 'Finder' : linux && win.app === 'explorer' ? 'Files' : meta.title}</span>
+          {!mac && !linux && <span className="opacity-60"> — {meta.sub}</span>}
         </div>
         {onShare && (
           <button
@@ -1728,12 +1835,12 @@ function AppWindow({ win, dark, accent, onFocus, onClose, onPatch, onSnap, onSha
           </button>
         )}
         {!mac && (
-        <div className="flex h-full items-stretch" onPointerDown={(e) => e.stopPropagation()}>
-          <button aria-label="Minimize" onClick={() => onPatch({ min: true })} className={`grid w-12 place-items-center ${dark ? 'hover:bg-white/12' : 'hover:bg-black/8'}`}>
+        <div className={`flex ${linux ? 'items-center gap-1.5 pr-2' : 'h-full items-stretch'}`} onPointerDown={(e) => e.stopPropagation()}>
+          <button aria-label="Minimize" onClick={() => onPatch({ min: true })} className={`grid place-items-center ${linux ? `h-8 w-8 rounded-full ${dark ? 'bg-white/10 hover:bg-white/20' : 'bg-black/[.07] hover:bg-black/15'}` : `w-12 ${dark ? 'hover:bg-white/12' : 'hover:bg-black/8'}`}`}>
             <Minus size={16} />
           </button>
           <div className="relative" onMouseEnter={openSnap} onMouseLeave={closeSnapSoon}>
-            <button aria-label="Maximize" onClick={() => onPatch({ max: !win.max })} className={`grid h-full w-12 place-items-center ${dark ? 'hover:bg-white/12' : 'hover:bg-black/8'}`}>
+            <button aria-label="Maximize" onClick={() => onPatch({ max: !win.max })} className={`grid place-items-center ${linux ? `h-8 w-8 rounded-full ${dark ? 'bg-white/10 hover:bg-white/20' : 'bg-black/[.07] hover:bg-black/15'}` : `h-full w-12 ${dark ? 'hover:bg-white/12' : 'hover:bg-black/8'}`}`}>
               <Square size={13} />
             </button>
             {snapHover && !win.max && (
@@ -1760,7 +1867,7 @@ function AppWindow({ win, dark, accent, onFocus, onClose, onPatch, onSnap, onSha
               </div>
             )}
           </div>
-          <button aria-label="Close" onClick={onClose} className="grid w-12 place-items-center transition hover:bg-[#c42b1c] hover:text-white">
+          <button aria-label="Close" onClick={onClose} className={`grid place-items-center transition hover:bg-[#c42b1c] hover:text-white ${linux ? `h-8 w-8 rounded-full ${dark ? "bg-white/10" : "bg-black/[.07]"}` : "w-12"}`}>
             <X size={17} />
           </button>
         </div>
@@ -1892,30 +1999,30 @@ function StartMenu({ dark, openApp, onSearch, onPower, isFullscreen, onFullscree
           ))}
         </div>
       </div>
-      <div className={`flex items-center justify-between px-9 py-3.5 max-[700px]:px-5 ${dark ? 'bg-black/25' : 'bg-black/[.045]'}`}>
-        <button onClick={() => openApp('about')} className={`flex items-center gap-3 rounded-md px-2 py-1 ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}>
-          <img src="/shohrab.jpg" alt="" className="h-9 w-9 rounded-full object-cover" />
-          <span className="max-w-[130px] truncate text-[13px] font-medium sm:max-w-none">Md. Shohrab Hossain</span>
+      <div data-testid="start-footer" className={`flex flex-wrap items-center gap-x-2 gap-y-1 px-6 py-3 max-[700px]:px-4 ${dark ? 'bg-black/25' : 'bg-black/[.045]'}`}>
+        <button onClick={() => openApp('about')} className={`flex min-w-0 flex-1 basis-[150px] items-center gap-2.5 rounded-md px-2 py-1 text-left ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}>
+          <img src="/shohrab.jpg" alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
+          <span className="truncate text-[13px] font-medium">Md. Shohrab Hossain</span>
         </button>
-        <div className="relative flex items-center gap-1">
+        <div className="relative ml-auto flex shrink-0 flex-wrap items-center justify-end gap-0.5">
           <button onClick={onTour} title="Take a tour" aria-label="Take a tour"
             className={`flex items-center gap-1.5 rounded-md px-2.5 py-2.5 text-[13px] font-medium ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}>
-            <Play size={15} /> <span className="max-[700px]:hidden">Tour</span>
+            <Play size={15} /> <span className="hidden">Tour</span>
           </button>
           <button onClick={onRecruiter} title="30-second portfolio" aria-label="30-second portfolio"
             className={`flex items-center gap-1.5 rounded-md px-2.5 py-2.5 text-[13px] font-semibold text-pink-500 ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}>
-            <BadgeCheck size={16} /> <span className="max-[700px]:hidden">30s</span>
+            <BadgeCheck size={16} /> <span className="hidden">30s</span>
           </button>
-          <button onClick={onMac} title="Switch to Mac mode" aria-label="Switch to Mac mode"
+          <button onClick={onMac} title="Switch operating system (Windows / macOS / Linux)" aria-label="Switch operating system"
             className={`flex items-center gap-1.5 rounded-md px-2.5 py-2.5 text-[13px] font-medium ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}>
-            <Apple size={16} /> <span className="max-[700px]:hidden">Mac</span>
+            <Apple size={16} /> <span className="hidden">Switch OS</span>
           </button>
           <button onClick={onShortcuts} title="Keyboard shortcuts (Win + /)" aria-label="Keyboard shortcuts"
             className={`rounded-md px-2.5 py-2.5 text-[15px] font-semibold ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}>?</button>
           {installPrompt && (
             <button onClick={onInstall} title="Install ShohrabOS as an app" aria-label="Install app"
               className={`flex items-center gap-1.5 rounded-md px-2.5 py-2.5 text-[13px] font-medium ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}>
-              <DownloadCloud size={16} /> Install
+              <DownloadCloud size={16} /> <span className="hidden">Install</span>
             </button>
           )}
           <button
@@ -1925,9 +2032,9 @@ function StartMenu({ dark, openApp, onSearch, onPower, isFullscreen, onFullscree
             className={`flex items-center gap-2 rounded-md px-3 py-2.5 text-[13px] font-medium ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}
           >
             {isFullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
-            <span className="max-[700px]:hidden">{isFullscreen ? 'Exit full screen' : 'Full screen'}</span>
+            <span className="hidden">{isFullscreen ? 'Exit full screen' : 'Full screen'}</span>
           </button>
-          <button onClick={() => setPowerMenu(!powerMenu)} title="Power" aria-label="Power" className={`rounded-md p-2.5 ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}>
+          <button onClick={() => setPowerMenu(!powerMenu)} title="Power" aria-label="Power" className={`shrink-0 rounded-md p-2.5 ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}>
             <Power size={18} />
           </button>
           {powerMenu && (
@@ -2193,12 +2300,12 @@ function AppContent({ app, payload, dark, accent, openApp, windowsList, closeApp
     case 'experience': return <ExperienceApp dark={dark} />
     case 'edge': return <EdgeApp dark={dark} openApp={openApp} />
     case 'terminal': return <TerminalApp openApp={openApp} setThemePref={setThemePref} setWallpaper={setWallpaper} closeSelf={closeSelf} payload={payload} onBsod={onBsod} onFullscreen={onFullscreen} onTour={onTour} setOsMode={setOsMode} onRecruiter={onRecruiter} />
-    case 'store': return <StoreApp dark={dark} openApp={openApp} />
-    case 'mail': return <MailApp dark={dark} />
+    case 'store': return <StoreApp dark={dark} openApp={openApp} payload={payload} />
+    case 'mail': return <MailApp dark={dark} openApp={openApp} payload={payload} />
     case 'resume': return <ResumeApp dark={dark} />
     case 'settings': return <SettingsApp dark={dark} payload={payload} openApp={openApp} theme={theme} themePref={themePref} setThemePref={setThemePref} systemDark={systemDark} wallpaper={wallpaper} setWallpaper={setWallpaper} accent={accent} setAccent={setAccent} lockWallpaper={lockWallpaper} setLockWallpaper={setLockWallpaper} osMode={osMode} setOsMode={setOsMode} onRecruiter={onRecruiter} />
     case 'recycle': return <RecycleApp dark={dark} openApp={openApp} />
-    case 'copilot': return <CopilotApp dark={dark} openApp={openApp} />
+    case 'copilot': return <CopilotApp dark={dark} openApp={openApp} payload={payload} />
     case 'calculator': return <CalculatorApp dark={dark} />
     case 'notepad': return <NotepadApp dark={dark} />
     case 'paint': return <PaintApp dark={dark} />
@@ -2214,6 +2321,7 @@ function AppContent({ app, payload, dark, accent, openApp, windowsList, closeApp
 }
 
 function AboutApp({ dark, openApp, copyWithToast }) {
+  const dynContent = useContent()
   const [gh, setGh] = useState(null)
   useEffect(() => {
     let alive = true
@@ -2228,7 +2336,8 @@ function AboutApp({ dark, openApp, copyWithToast }) {
       <div className="flex flex-wrap items-center gap-5">
         <img src="/shohrab.jpg" alt="Md. Shohrab Hossain" className="h-28 w-28 rounded-2xl object-cover shadow-lg ring-1 ring-black/10" />
         <div className="min-w-[240px] flex-1">
-          <div className="flex items-center gap-2 text-[12px] font-medium uppercase tracking-wider text-[var(--accent)]"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Available for work</div>
+          <div className="flex items-center gap-2 text-[12px] font-medium uppercase tracking-wider text-[var(--accent)]"><span className={`h-2 w-2 rounded-full ${dynContent.availability === 'available' ? 'bg-emerald-500' : 'bg-amber-500'}`} /> {dynContent.availability === 'available' ? 'Available for work' : 'Currently booked'}</div>
+          <div className="mt-2"><AvailabilityBadge dark={dark} /></div>
           <h1 className="mt-1 text-[30px] font-semibold leading-tight tracking-tight">Md. Shohrab Hossain</h1>
           <p className="text-[15px] opacity-75">Full-Stack Engineer · INFINISOFT TECHNOLOGY</p>
           <p className="mt-1 flex items-center gap-1.5 text-[13px] opacity-65"><MapPin size={14} /> Bangladesh · Working worldwide, remote</p>
@@ -3010,7 +3119,7 @@ function Plus2() {
 
 function TerminalApp({ openApp, setThemePref, setWallpaper, closeSelf, payload, onBsod, onFullscreen, onTour, setOsMode, onRecruiter }) {
   const banner = [
-    'ShohrabOS Terminal — Portfolio Edition v1.4',
+    'ShohrabOS Terminal — Portfolio Edition v1.5',
     'INFINISOFT TECHNOLOGY · infinisoftech.com',
     'Type "help" for commands, "neofetch" for system info.',
     '',
@@ -3099,7 +3208,7 @@ function TerminalApp({ openApp, setThemePref, setWallpaper, closeSelf, payload, 
     else if (cmd === 'neofetch' || cmd === 'systeminfo') { unlockAchievement('neofetch'); push(
       '        ████████        shohrab@SHOHRAB-PC',
       '        ████████        ───────────────────',
-      '        ████████        OS: ShohrabOS Portfolio Edition v1.4',
+      '        ████████        OS: ShohrabOS Portfolio Edition v1.5',
       '        ████████        Host: INFINISOFT TECHNOLOGY',
       '                        Kernel: React 19 + Tailwind CSS',
       '                        Shell: PowerShell (branded)',
@@ -3115,13 +3224,14 @@ function TerminalApp({ openApp, setThemePref, setWallpaper, closeSelf, payload, 
     else if (cmd === 'date') push(new Date().toDateString())
     else if (cmd === 'time') push(new Date().toLocaleTimeString())
     else if (cmd === 'echo') push(arg)
-    else if (cmd === 'ver') push('ShohrabOS [Version 1.4.0] — INFINISOFT TECHNOLOGY')
+    else if (cmd === 'ver') push('ShohrabOS [Version 1.5.0] — INFINISOFT TECHNOLOGY')
     else if (cmd === 'ipconfig') push('IPv4 Address: 192.168.1.36', 'Gateway:      infinisoftech.com', 'Status:       Available for work')
     else if (cmd === 'clear' || cmd === 'cls') { setLines([]); return }
     else if (cmd === 'fullscreen') { push('Toggling full screen… (Esc to exit)'); setTimeout(() => onFullscreen && onFullscreen(), 250) }
     else if (cmd === 'tour') { push('Starting the guided tour…'); setTimeout(() => onTour && onTour(), 300) }
     else if (cmd === 'mac') { push('Switching to Mac mode…'); setTimeout(() => setOsMode && setOsMode('mac'), 300) }
     else if (cmd === 'windows') { push('Switching to Windows 11 mode…'); setTimeout(() => setOsMode && setOsMode('windows'), 300) }
+    else if (cmd === 'linux' || cmd === 'ubuntu') { push('Switching to Linux (Ubuntu) mode…'); setTimeout(() => setOsMode && setOsMode('linux'), 300) }
     else if (cmd === 'recruiter') { push('Opening the 30-second portfolio…'); setTimeout(() => onRecruiter && onRecruiter(), 300) }
     else if (cmd === 'bsod') { push('Oh no.'); setLines((l) => [...l, ...out]); setTimeout(() => onBsod && onBsod(), 450); return }
     else if (cmd === 'exit') { push('Closing Terminal…'); setLines((l) => [...l, ...out]); setTimeout(() => closeSelf && closeSelf(), 350); return }
@@ -3146,7 +3256,7 @@ function TerminalApp({ openApp, setThemePref, setWallpaper, closeSelf, payload, 
       }
     } else if (e.key === 'Tab') {
       e.preventDefault()
-      const commands = ['help', 'about', 'projects', 'skills', 'experience', 'services', 'contact', 'hire', 'open', 'theme', 'wallpaper', 'neofetch', 'systeminfo', 'clear', 'exit', 'banner', 'echo', 'date', 'fullscreen', 'tour', 'bsod', 'mac', 'windows', 'recruiter']
+      const commands = ['help', 'about', 'projects', 'skills', 'experience', 'services', 'contact', 'hire', 'open', 'theme', 'wallpaper', 'neofetch', 'systeminfo', 'clear', 'exit', 'banner', 'echo', 'date', 'fullscreen', 'tour', 'bsod', 'mac', 'windows', 'linux', 'recruiter']
       const match = commands.find((c) => c.startsWith(input.toLowerCase()) && input.trim())
       if (match) setInput(match + ' ')
     }
@@ -3199,8 +3309,16 @@ function TerminalApp({ openApp, setThemePref, setWallpaper, closeSelf, payload, 
   )
 }
 
-function StoreApp({ dark, openApp }) {
-  const services = SERVICES
+function StoreApp({ dark, openApp, payload }) {
+  const content = useContent()
+  const priceFor = { 'Business Website': `$${content.prices.website}`, 'Custom Web App': `$${content.prices.webapp}`, 'Shopify Store': `$${content.prices.shopify}`, 'AI Booking Agent': `$${content.prices.agent}` }
+  const services = SERVICES.map((sv) => ({ ...sv, price: priceFor[sv.name] || sv.price, unit: sv.name === 'AI Booking Agent' ? `+ $${content.prices.agentMonthly}/mo` : sv.unit }))
+  const bookingRef = useRef(null)
+  const quoteRef = useRef(null)
+  useEffect(() => {
+    if (payload === 'booking') bookingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (payload === 'quote') quoteRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [payload])
   return (
     <div className="p-6 max-[700px]:p-4">
       <div className="rounded-xl bg-gradient-to-r from-[#0067c0] to-[#4cc2ff] p-6 text-white shadow-md">
@@ -3221,12 +3339,15 @@ function StoreApp({ dark, openApp }) {
           </Card>
         ))}
       </div>
+      <div className="mt-5"><AvailabilityBadge dark={dark} /></div>
+      <div ref={bookingRef} className="mt-5 scroll-mt-4"><BookingPanel dark={dark} /></div>
+      <div ref={quoteRef} className="mt-5 scroll-mt-4"><QuotePanel dark={dark} /></div>
       <p className="mt-4 text-[12.5px] opacity-60">Every project includes premium branding, deployment and honest progress reporting. Final quote after a short discovery chat.</p>
     </div>
   )
 }
 
-function MailApp({ dark }) {
+function MailApp({ dark, openApp, payload }) {
   const [folder, setFolder] = useState('Inbox')
   const [form, setForm] = useState({ name: '', email: '', subject: 'New project enquiry', message: '' })
   const [sent, setSent] = useState([])
@@ -3241,11 +3362,21 @@ function MailApp({ dark }) {
     { id: 3, from: 'GitHub', subject: 'engsiam shipped BoltArc', body: 'A fast Rust archive tool for Windows with right-click ZIP in one click. Download it from github.com/engsiam and test it on your PC.', time: 'Yesterday' },
   ]
   const field = `w-full rounded-md px-3.5 py-2.5 text-[14px] outline-none ring-1 transition focus:ring-2 focus:ring-[var(--accent)] ${dark ? 'bg-white/8 ring-white/15 placeholder:text-zinc-500' : 'bg-white ring-black/12 placeholder:text-zinc-400'}`
-  const send = () => {
-    const body = encodeURIComponent(`${form.message}\n\n— ${form.name} (${form.email})`)
+  const [sending, setSending] = useState(false)
+  useEffect(() => { if (payload === 'compose') setFolder('Compose') }, [payload])
+  const send = async () => {
+    if (sending) return
+    setSending(true)
+    setStatus('Sending to Shohrab…')
+    const out = await submitLead('contact', form)
+    setSending(false)
     setSent((prev) => [{ id: Date.now(), from: 'Me', subject: form.subject, body: form.message, time: 'Just now' }, ...prev])
-    setStatus('Message saved to Sent — opening your email app…')
-    window.location.href = `mailto:${LINKS.email}?subject=${encodeURIComponent(form.subject)}&body=${body}`
+    if (out.ok) {
+      setStatus('Message sent to Shohrab — he replies personally, usually within a day.')
+      setForm({ name: '', email: '', subject: 'New project enquiry', message: '' })
+    } else {
+      setStatus('Could not send right now — your message is in Sent; please also email siam.softwareengineer@gmail.com.')
+    }
   }
   const saveDraft = () => {
     const next = [{ id: Date.now(), ...form, time: 'Just now' }, ...drafts]
@@ -3265,9 +3396,14 @@ function MailApp({ dark }) {
         <input className={field} placeholder="Subject" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} />
         <textarea className={`${field} min-h-[170px] resize-y`} placeholder="What are you building? What outcome do you want — more sales, saved time, fewer missed customers?" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
         <div className="flex flex-wrap items-center gap-3 pt-1">
-          <PrimaryBtn onClick={send}><Send size={15} /> Send message</PrimaryBtn>
+          <PrimaryBtn onClick={send}><Send size={15} /> {sending ? 'Sending…' : 'Send message'}</PrimaryBtn>
+          <a href={`mailto:${LINKS.email}`} className="text-[12.5px] font-medium text-[var(--accent)] underline">or use your email app</a>
           <GhostBtn dark={dark} onClick={saveDraft}>Save draft</GhostBtn>
           {status && <span className="text-[12.5px] font-medium text-[var(--accent)]">{status}</span>}
+        </div>
+        <div className={`mt-8 border-t pt-5 ${dark ? 'border-white/10' : 'border-black/[.07]'}`}>
+          <p className="mb-2.5 text-[13px] font-semibold">Build-in-public newsletter</p>
+          <NewsletterForm dark={dark} />
         </div>
       </div>
     </div>
@@ -3293,6 +3429,13 @@ function MailApp({ dark }) {
             </button>
           ))}
         </div>
+        <div className="mt-5"><AvailabilityBadge dark={dark} /></div>
+        <button onClick={() => openApp && openApp('store', { payload: 'booking' })} className="mt-3 flex w-full items-center justify-center gap-2 rounded-md bg-gradient-to-r from-pink-500 to-purple-600 px-4 py-2 text-[13px] font-semibold text-white shadow hover:brightness-110">
+          <Calendar size={14} /> Book a call
+        </button>
+        <button onClick={() => openApp && openApp('copilot', { payload: 'chat' })} className={`mt-2 flex w-full items-center justify-center gap-2 rounded-md px-4 py-2 text-[13px] font-medium ring-1 ${dark ? 'ring-white/15 hover:bg-white/10' : 'ring-black/10 hover:bg-black/5'}`}>
+          <MessageSquare size={14} /> Chat with Shohrab
+        </button>
         <div className="mt-6 space-y-1">
           <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] ${dark ? 'hover:bg-white/8' : 'hover:bg-black/[.04]'}`}><Linkedin size={16} className="text-[#0a66c2]" /> LinkedIn</a>
           <a href={LINKS.github} target="_blank" rel="noreferrer" className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] ${dark ? 'hover:bg-white/8' : 'hover:bg-black/[.04]'}`}><Github size={16} /> GitHub · engsiam</a>
@@ -3443,7 +3586,7 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
   const pages = [
     { label: 'Home', icon: Home }, { label: 'System', icon: Monitor }, { label: 'Personalization', icon: Palette },
     { label: 'Apps', icon: LayoutGrid }, { label: 'Accounts', icon: User },
-    { label: 'Privacy & analytics', icon: BarChart3 },
+    { label: 'Privacy & analytics', icon: BarChart3 }, { label: 'Admin', icon: Shield },
     { label: 'Windows Update', icon: RefreshCw }, { label: 'About', icon: Info },
   ]
   const accents = ['#0067c0', '#8764b8', '#c239b3', '#ca5010', '#107c10', '#038387', '#b4009e']
@@ -3518,7 +3661,7 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
                 ['Processor', 'Full-Stack Engineer — Next.js · React · Node.js · Rust'],
                 ['Installed RAM', '9+ years of shipping real products'],
                 ['System type', 'Windows 11 portfolio experience in the browser'],
-                ['Edition', 'ShohrabOS Portfolio Edition v1.4'],
+                ['Edition', 'ShohrabOS Portfolio Edition v1.5'],
                 ['Organisation', 'INFINISOFT TECHNOLOGY · infinisoftech.com'],
               ].map(([k, v], i) => (
                 <div key={k} className={`grid grid-cols-[190px_1fr] gap-4 px-5 py-3 text-[13.5px] max-[640px]:grid-cols-1 max-[640px]:gap-0.5 ${i % 2 ? (dark ? 'bg-white/[.03]' : 'bg-black/[.025]') : ''}`}>
@@ -3550,7 +3693,7 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
                     <span className="block truncate text-[14px] font-medium">{APPS[app].title}</span>
                     <span className="block text-[12px] opacity-60">{APPS[app].sub} · INFINISOFT</span>
                   </span>
-                  <span className="text-[12px] opacity-55">v1.4</span>
+                  <span className="text-[12px] opacity-55">v1.5</span>
                   <ChevronRight size={15} className="opacity-45" />
                 </Card>
               ))}
@@ -3644,6 +3787,11 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
               <GhostBtn dark={dark} onClick={() => setAnalytics(readAnalytics())}><RefreshCw size={15} /> Refresh</GhostBtn>
             </div>
           </>
+        ) : page === 'Admin' ? (
+          <>
+            <SectionTitle sub="Inbox, live chat, analytics and live site content — PIN protected.">Admin</SectionTitle>
+            <div className="-m-2"><AdminPanel dark={dark} /></div>
+          </>
         ) : page === 'Windows Update' ? (
           <>
             <SectionTitle sub="Keep ShohrabOS up to date.">Windows Update</SectionTitle>
@@ -3655,8 +3803,8 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
                 <div className="min-w-[220px] flex-1">
                   <div className="text-[17px] font-semibold">
                     {updateStage === 'checking' ? `Checking for updates… ${updateProgress}%`
-                      : updateStage === 'done' ? "You're up to date · ShohrabOS 1.4.0"
-                      : 'ShohrabOS 1.4.0 is installed'}
+                      : updateStage === 'done' ? "You're up to date · ShohrabOS 1.5.0"
+                      : 'ShohrabOS 1.5.0 is installed'}
                   </div>
                   <div className="text-[13px] opacity-65">
                     {updateStage === 'done' ? 'Last checked just now · INFINISOFT TECHNOLOGY' : 'Recruiter mode, Mac mode, achievements, guestbook and real AI Copilot included.'}
@@ -3673,6 +3821,7 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
             <h3 className="mb-3 mt-7 text-[14px] font-semibold">Update history</h3>
             <div className="space-y-1.5">
               {[
+                ['ShohrabOS 1.5.0 — Now fully dynamic', 'Real email inbox, book-a-call, instant quote estimator, shared guestbook wall, live presence, live chat with Shohrab, admin panel and obvious Windows/macOS switching'],
                 ['ShohrabOS 1.4.0 — Two operating systems, one portfolio', '30-second recruiter portfolio, Mac mode with Dock + menu bar, achievements, guestbook, deep links, local analytics, real AI Copilot'],
                 ['ShohrabOS 1.3.0 — WOW update', 'Sound FX, night light, Snap Assist, clipboard, emoji, guided tour, Minesweeper, Maps, theme packs, PWA install'],
                 ['ShohrabOS 1.2.1 — Full screen everywhere', 'Lock-screen pill, Start footer, tray and right-click menus; Netlify badge removed'],
@@ -3697,7 +3846,7 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
               <WindowsLogo size={64} />
               <div>
                 <div className="text-[20px] font-semibold">ShohrabOS</div>
-                <div className="text-[13px] opacity-65">Portfolio Edition · Version 1.4</div>
+                <div className="text-[13px] opacity-65">Portfolio Edition · Version 1.5</div>
                 <div className="mt-1 text-[13px] opacity-65">A Windows 11 desktop experience in the browser.</div>
               </div>
             </Card>
@@ -3708,7 +3857,7 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
                 ['Website', 'infinisoftech.com'],
                 ['LinkedIn', 'linkedin.com/in/md-shohrab-hossain-dev'],
                 ['GitHub', 'github.com/engsiam'],
-                ['Version', '1.4.0'],
+                ['Version', '1.5.0'],
                 ['Copyright', `© ${new Date().getFullYear()} Md. Shohrab Hossain. All rights reserved.`],
               ].map(([k, v], i) => (
                 <div key={k} className={`grid grid-cols-[170px_1fr] gap-4 px-5 py-3 text-[13.5px] max-[560px]:grid-cols-1 max-[560px]:gap-0.5 ${i % 2 ? (dark ? 'bg-white/[.03]' : 'bg-black/[.025]') : ''}`}>
@@ -3721,8 +3870,8 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
           <>
             <SectionTitle sub="Make this desktop yours — changes apply instantly.">Personalization</SectionTitle>
             <h3 className="mb-1 text-[14px] font-semibold">Operating system</h3>
-            <p className="mb-3 text-[12.5px] opacity-65">One portfolio, two desktops. Switch the whole shell — every app keeps working.</p>
-            <div className="grid grid-cols-2 gap-3 max-[640px]:grid-cols-1">
+            <p className="mb-3 text-[12.5px] opacity-65">One portfolio, three desktops. Switch the whole shell — every app keeps working.</p>
+            <div className="grid grid-cols-3 gap-3 max-[820px]:grid-cols-1">
               <button aria-label="Operating system Windows 11" aria-pressed={osMode === 'windows'} onClick={() => setOsMode && setOsMode('windows')}
                 className={`rounded-xl p-5 text-left ring-2 transition ${osMode === 'windows' ? 'ring-[var(--accent)]' : dark ? 'ring-white/12 hover:ring-white/30' : 'ring-black/10 hover:ring-black/25'} ${dark ? 'bg-white/[.05]' : 'bg-white shadow-sm'}`}>
                 <WindowsLogo size={34} />
@@ -3734,6 +3883,12 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
                 <Apple size={34} />
                 <span className="mt-3 flex items-center gap-2 font-semibold">macOS {osMode === 'mac' && <Check size={16} className="text-[var(--accent)]" />}</span>
                 <span className="mt-0.5 block text-[12.5px] opacity-65">Menu bar, Dock, Launchpad, traffic lights</span>
+              </button>
+              <button aria-label="Operating system Linux" aria-pressed={osMode === 'linux'} onClick={() => setOsMode && setOsMode('linux')}
+                className={`rounded-xl p-5 text-left ring-2 transition ${osMode === 'linux' ? 'ring-[var(--accent)]' : dark ? 'ring-white/12 hover:ring-white/30' : 'ring-black/10 hover:ring-black/25'} ${dark ? 'bg-white/[.05]' : 'bg-white shadow-sm'}`}>
+                <span className="grid h-[34px] w-[34px] place-items-center rounded-full bg-[#e95420] text-[16px] font-black text-white">◉</span>
+                <span className="mt-3 flex items-center gap-2 font-semibold">Linux {osMode === 'linux' && <Check size={16} className="text-[var(--accent)]" />}</span>
+                <span className="mt-0.5 block text-[12.5px] opacity-65">Ubuntu top bar, Dock, Activities</span>
               </button>
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -3880,7 +4035,9 @@ function RecycleApp({ dark, openApp }) {
   )
 }
 
-function CopilotApp({ dark, openApp }) {
+function CopilotApp({ dark, openApp, payload }) {
+  const [tab, setTab] = useState(payload === 'chat' ? 'chat' : 'ai')
+  useEffect(() => { if (payload === 'chat') setTab('chat') }, [payload])
   const [messages, setMessages] = useState([
     { from: 'bot', text: "Hi, I'm Copilot for ShohrabOS — a real AI that knows Shohrab's work. Ask me about his projects, skills, prices, or how to hire him." },
   ])
@@ -3962,9 +4119,26 @@ function CopilotApp({ dark, openApp }) {
       setTyping(false)
     }
   }
+  const tabBar = (
+    <div className="flex gap-1.5 px-6 pt-4" role="group" aria-label="Copilot tabs">
+      {[['ai', 'AI Copilot'], ['chat', 'Chat with Shohrab']].map(([id, label]) => (
+        <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}
+          className={`rounded-full px-4 py-2 text-[13px] font-semibold ring-1 transition ${tab === id ? 'bg-[var(--accent)] text-white ring-transparent' : dark ? 'bg-white/8 ring-white/12 hover:bg-white/14' : 'bg-zinc-50 ring-black/10 hover:bg-zinc-100'}`}>{label}</button>
+      ))}
+    </div>
+  )
+  if (tab === 'chat') {
+    return (
+      <div className="flex h-full min-h-[480px] flex-col">
+        {tabBar}
+        <div className="min-h-0 flex-1"><ChatPanel dark={dark} /></div>
+      </div>
+    )
+  }
   return (
     <div className="flex h-full min-h-[480px] flex-col">
-      <div className="flex items-center gap-3 px-6 pt-5">
+      {tabBar}
+      <div className="flex items-center gap-3 px-6 pt-4">
         <AppGlyph app="copilot" size={38} />
         <div>
           <div className="flex items-center gap-2 text-[18px] font-semibold">Copilot <span className="rounded-full bg-gradient-to-r from-pink-500 to-purple-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Real AI</span></div>
@@ -4549,6 +4723,7 @@ function MapsApp({ dark }) {
 
 // ================= v1.4: Recruiter mode =================
 function RecruiterMode({ dark, onToggleTheme, onEnterOS, copyWithToast }) {
+  const dynContent = useContent()
   const rootRef = useRef(null)
   useEffect(() => {
     const els = rootRef.current?.querySelectorAll('.reveal') || []
@@ -4702,7 +4877,7 @@ function RecruiterMode({ dark, onToggleTheme, onEnterOS, copyWithToast }) {
               <div key={s.name} className={`flex flex-col rounded-3xl p-6 ring-1 ${card}`}>
                 <span className={`grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br ${s.color} text-white shadow`}><s.icon size={22} /></span>
                 <h3 className="mt-4 text-[16px] font-bold">{s.name}</h3>
-                <div className="mt-1"><span className="text-[26px] font-extrabold">{s.price}</span> <span className={`text-[12px] ${muted}`}>{s.unit}</span></div>
+                <div className="mt-1"><span className="text-[26px] font-extrabold">{{ 'Business Website': `$${dynContent.prices.website}`, 'Custom Web App': `$${dynContent.prices.webapp}`, 'Shopify Store': `$${dynContent.prices.shopify}`, 'AI Booking Agent': `$${dynContent.prices.agent}` }[s.name] || s.price}</span> <span className={`text-[12px] ${muted}`}>{s.name === 'AI Booking Agent' ? `+ $${dynContent.prices.agentMonthly}/mo` : s.unit}</span></div>
                 <p className={`mt-2 flex-1 text-[13.5px] leading-relaxed ${muted}`}>{s.desc}</p>
                 <a href={`mailto:${LINKS.email}?subject=${encodeURIComponent(s.name + ' enquiry')}`} className="no-print mt-5 rounded-full bg-gradient-to-r from-pink-500 to-purple-600 px-4 py-2 text-center text-[13.5px] font-semibold text-white shadow transition hover:brightness-110">Get started</a>
               </div>
@@ -4740,6 +4915,13 @@ function RecruiterMode({ dark, onToggleTheme, onEnterOS, copyWithToast }) {
               <a href={LINKS.site} target="_blank" rel="noreferrer" className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-[14px] font-semibold ring-1 transition ${dark ? 'bg-white/8 ring-white/12 hover:bg-white/14' : 'bg-white ring-black/10 hover:bg-zinc-50'}`}><Globe size={17} /> infinisoftech.com</a>
               <button onClick={() => copyWithToast && copyWithToast(`${SITE_URL}/?mode=recruiter`, 'Recruiter link copied')} className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-[14px] font-semibold ring-1 transition ${dark ? 'bg-white/8 ring-white/12 hover:bg-white/14' : 'bg-white ring-black/10 hover:bg-zinc-50'}`}><Share2 size={17} /> Copy this page's link</button>
             </div>
+            <div className="no-print mt-5"><AvailabilityBadge dark={dark} /></div>
+            <div className="no-print mt-4">
+              <ContactForm dark={dark} />
+            </div>
+            <div className="no-print mt-4">
+              <BookingPanel dark={dark} />
+            </div>
             <div className="mt-6 flex items-center gap-4">
               <img src="/qr-shohrabos.png" alt="QR code for shohrabos.netlify.app" width="104" height="104" className="rounded-xl bg-white p-1 ring-1 ring-black/10" />
               <p className={`text-[12.5px] leading-relaxed ${muted}`}><QrCode size={14} className="mb-1" /><br />Scan to open the full ShohrabOS desktop on your phone.</p>
@@ -4747,6 +4929,11 @@ function RecruiterMode({ dark, onToggleTheme, onEnterOS, copyWithToast }) {
           </div>
         </section>
 
+        <section className="reveal no-print py-8">
+          <h2 className="text-[13px] font-bold uppercase tracking-[.18em] text-pink-500">Build in public</h2>
+          <p className={`mt-2 max-w-xl text-[14px] ${muted}`}>One honest email when Shohrab ships something new. No spam, unsubscribe anytime.</p>
+          <div className="mt-4 max-w-xl"><NewsletterForm dark={dark} /></div>
+        </section>
         <footer className={`mt-6 flex flex-wrap items-center gap-3 border-t pt-7 text-[13px] ${dark ? 'border-white/10' : 'border-black/[.07]'} ${muted}`}>
           <span>© {new Date().getFullYear()} Md. Shohrab Hossain · INFINISOFT TECHNOLOGY</span>
           <button onClick={onEnterOS} className="no-print ml-auto flex items-center gap-2 rounded-full bg-gradient-to-r from-pink-500 to-purple-600 px-5 py-2.5 font-semibold text-white shadow transition hover:brightness-110">
@@ -4840,27 +5027,60 @@ function GuestbookApp({ dark }) {
       return Array.isArray(saved) ? saved : []
     } catch { return [] }
   })
+  const [shared, setShared] = useState(false)
+  const [status, setStatus] = useState('')
   const [name, setName] = useState('')
   const [message, setMessage] = useState('')
   const [color, setColor] = useState('yellow')
-  const persist = (next) => {
+  const myTokens = () => { try { return JSON.parse(localStorage.getItem('shohrabos-guestbook-tokens')) || {} } catch { return {} } }
+  const loadShared = () => api('guestbook').then((out) => {
+    const tokens = myTokens()
+    setNotes((out.notes || []).map((n) => ({ ...n, mine: !!tokens[n.id] })))
+    setShared(true)
+  }).catch(() => setShared(false))
+  useEffect(() => { loadShared() }, [])
+  const persistLocal = (next) => {
     setNotes(next)
     try { localStorage.setItem('shohrabos-guestbook', JSON.stringify(next)) } catch { /* ignore */ }
   }
-  const add = (e) => {
+  const add = async (e) => {
     e.preventDefault()
     const n = name.trim().slice(0, 40)
     const m = message.trim().slice(0, 220)
     if (!n || !m) return
-    persist([{ id: `note-${Date.now()}`, name: n, message: m, color, at: Date.now() }, ...notes])
+    try {
+      const out = await api('guestbook-add', { name: n, message: m, color })
+      const tokens = myTokens()
+      tokens[out.note.id] = out.deleteToken
+      localStorage.setItem('shohrabos-guestbook-tokens', JSON.stringify(tokens))
+      setNotes((prev) => [{ ...out.note, mine: true }, ...prev.filter((x) => !x.seed || true)].slice(0, 200))
+      setShared(true)
+      setStatus('Your note is live on the shared wall!')
+    } catch (err) {
+      if (shared) { setStatus(err.message); return }
+      persistLocal([{ id: `note-${Date.now()}`, name: n, message: m, color, at: Date.now() }, ...notes])
+      setStatus('Saved on this device (shared wall unreachable).')
+    }
     setMessage('')
     playFx('notify')
     trackEvent('guestbook_note')
   }
-  const all = [...notes, ...GUESTBOOK_SEED]
+  const removeNote = async (note) => {
+    if (shared) {
+      try {
+        await api('guestbook-delete', { id: note.id, deleteToken: myTokens()[note.id] })
+        setNotes((prev) => prev.filter((n) => n.id !== note.id))
+        setStatus('Note removed.')
+      } catch (err) { setStatus(err.message) }
+    } else {
+      persistLocal(notes.filter((n) => n.id !== note.id))
+    }
+  }
+  const all = shared ? notes : [...notes, ...GUESTBOOK_SEED]
   return (
     <div className="p-6 max-[700px]:p-4">
-      <SectionTitle sub="Leave a sticky note on Shohrab's desktop.">Guestbook</SectionTitle>
+      <SectionTitle sub="A shared wall — every visitor sees your note.">Guestbook</SectionTitle>
+      <div className="mb-4 flex flex-wrap items-center gap-2"><span data-testid="guestbook-mode" className={`rounded-full px-3 py-1 text-[11.5px] font-semibold ring-1 ${shared ? 'bg-emerald-500/15 text-emerald-600 ring-emerald-500/30' : 'bg-amber-500/15 text-amber-700 ring-amber-500/30'}`}>{shared ? '● Live shared wall' : 'Offline — notes saved on this device'}</span>{status && <span className="text-[12.5px] font-medium text-[var(--accent)]">{status}</span>}</div>
       <form onSubmit={add} className={`rounded-2xl p-5 ring-1 ${dark ? 'bg-white/[.05] ring-white/10' : 'bg-white ring-black/[.06] shadow-sm'}`}>
         <div className="flex flex-wrap gap-3">
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Your name" aria-label="Your name"
@@ -4878,7 +5098,7 @@ function GuestbookApp({ dark }) {
           <button type="submit" disabled={!name.trim() || !message.trim()} className="flex items-center gap-2 rounded-full bg-gradient-to-r from-pink-500 to-purple-600 px-5 py-2.5 text-[14px] font-semibold text-white shadow transition hover:brightness-110 disabled:opacity-45">
             <Pin size={15} /> Pin my note
           </button>
-          <span className="text-[12px] opacity-60">{message.length}/220 · notes are saved on this device only — a shared public wall needs a backend, so nothing here is faked.</span>
+          <span className="text-[12px] opacity-60">{message.length}/220 · your note appears for every visitor. Be kind — Shohrab moderates the wall.</span>
         </div>
       </form>
       <div className="mt-6 grid grid-cols-3 gap-4 max-[820px]:grid-cols-2 max-[520px]:grid-cols-1">
@@ -4890,8 +5110,8 @@ function GuestbookApp({ dark }) {
             style={{ transform: `rotate(${[-2.2, 1.6, -1.2, 2.4, -1.8, 1.2][i % 6]}deg)` }}
           >
             <span className="absolute left-1/2 top-0 h-5 w-16 -translate-x-1/2 -translate-y-1/2 rotate-[-2deg] rounded-sm bg-white/45 shadow-sm ring-1 ring-black/5" aria-hidden="true" />
-            {!note.seed && (
-              <button aria-label={`Delete note by ${note.name}`} title="Delete my note" onClick={() => persist(notes.filter((n) => n.id !== note.id))}
+            {(note.mine || (!shared && !note.seed)) && (
+              <button aria-label={`Delete note by ${note.name}`} title="Delete my note" onClick={() => removeNote(note)}
                 className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-black/10 text-zinc-700 transition hover:bg-[#c42b1c] hover:text-white">
                 <Trash2 size={13} />
               </button>
@@ -4908,8 +5128,9 @@ function GuestbookApp({ dark }) {
   )
 }
 
+
 // ================= v1.4: Mac shell =================
-function MacMenuBar({ dark, now, windows, openApp, onRecruiter, onTour, onFullscreen, isFullscreen, onLock, onSwitchWindows, onSpotlight, onControlCenter, onCalendar, onLaunchpad, onShortcuts, onClipboard, panel }) {
+function MacMenuBar({ dark, now, windows, openApp, onRecruiter, onTour, onFullscreen, isFullscreen, onLock, onSwitchWindows, onSwitchOS, onSpotlight, onControlCenter, onCalendar, onLaunchpad, onShortcuts, onClipboard, panel }) {
   const [openMenu, setOpenMenu] = useState(null)
   const activeApp = [...windows].filter((w) => !w.min).sort((a, b) => b.z - a.z)[0]?.app
   const activeTitle = activeApp ? (activeApp === 'explorer' ? 'Finder' : APPS[activeApp].title) : 'ShohrabOS'
@@ -4991,6 +5212,11 @@ function MacMenuBar({ dark, now, windows, openApp, onRecruiter, onTour, onFullsc
         {['File', 'Edit', 'View', 'Window', 'Help'].map((m) => menuBtn(m, m))}
       </span>
       <span className="ml-auto flex items-center gap-1">
+        <PresencePill className="mr-1 max-[900px]:hidden" />
+        <button aria-label="Switch operating system" title="Switch operating system" onClick={(e) => { e.stopPropagation(); setOpenMenu(null); onSwitchOS() }}
+          className={`flex items-center gap-1.5 rounded px-2 py-[3px] text-[12.5px] font-semibold transition ${dark ? 'hover:bg-white/12' : 'hover:bg-black/[.07]'}`}>
+          <WindowsLogo size={14} /> <span className="max-[900px]:hidden">Switch OS</span>
+        </button>
         <button aria-label="Spotlight" title="Spotlight search" onClick={(e) => { e.stopPropagation(); setOpenMenu(null); onSpotlight() }}
           className={`rounded px-2 py-[3px] transition ${panel === 'search' ? (dark ? 'bg-white/20' : 'bg-black/12') : dark ? 'hover:bg-white/12' : 'hover:bg-black/[.07]'}`}>
           <Search size={15} />
@@ -5011,7 +5237,7 @@ function MacMenuBar({ dark, now, windows, openApp, onRecruiter, onTour, onFullsc
   )
 }
 
-function MacDock({ dark, windows, openApp, onLaunchpad, launchpadActive, onRecruiter }) {
+function MacDock({ dark, windows, openApp, onLaunchpad, launchpadActive, onRecruiter, onSwitchWindows }) {
   const dockApps = ['explorer', 'edge', 'projects', 'vscode', 'terminal', 'mail', 'store', 'photos', 'copilot', 'achievements', 'guestbook', 'minesweeper', 'maps', 'settings', 'recycle']
   const label = (app) => (app === 'explorer' ? 'Finder' : APPS[app].title)
   return (
@@ -5041,6 +5267,14 @@ function MacDock({ dark, windows, openApp, onLaunchpad, launchpadActive, onRecru
         })}
         <span className={`mx-0.5 mb-1.5 w-px self-stretch ${dark ? 'bg-white/25' : 'bg-black/15'}`} aria-hidden="true" />
         <span className="group relative flex shrink-0 flex-col items-center">
+          <span className={`pointer-events-none absolute -top-9 whitespace-nowrap rounded-md px-2.5 py-1 text-[12px] font-medium opacity-0 shadow-lg transition group-hover:opacity-100 ${dark ? 'bg-zinc-800/90 text-zinc-100' : 'bg-white/90 text-zinc-900'}`}>Switch to Windows</span>
+          <button aria-label="Dock Switch operating system" title="Switch operating system" onClick={onSwitchWindows}
+            className="grid h-12 w-12 origin-bottom place-items-center rounded-[13px] bg-gradient-to-br from-sky-500 to-blue-700 shadow-md ring-1 ring-white/25 transition duration-200 hover:-translate-y-1.5 hover:scale-[1.28] max-[700px]:h-10 max-[700px]:w-10">
+            <WindowsLogo size={24} />
+          </button>
+          <span className="mt-1 h-1 w-1 rounded-full bg-transparent" />
+        </span>
+        <span className="group relative flex shrink-0 flex-col items-center">
           <span className={`pointer-events-none absolute -top-9 whitespace-nowrap rounded-md px-2.5 py-1 text-[12px] font-medium opacity-0 shadow-lg transition group-hover:opacity-100 ${dark ? 'bg-zinc-800/90 text-zinc-100' : 'bg-white/90 text-zinc-900'}`}>30-second portfolio</span>
           <button aria-label="Dock 30-second portfolio" title="30-second portfolio" onClick={onRecruiter}
             className="grid h-12 w-12 origin-bottom place-items-center rounded-[13px] bg-gradient-to-br from-pink-500 to-purple-600 text-white shadow-md ring-1 ring-white/25 transition duration-200 hover:-translate-y-1.5 hover:scale-[1.28] max-[700px]:h-10 max-[700px]:w-10">
@@ -5053,17 +5287,84 @@ function MacDock({ dark, windows, openApp, onLaunchpad, launchpadActive, onRecru
   )
 }
 
-function Launchpad({ dark, openApp, onClose }) {
+
+// ================= v1.5: Linux (Ubuntu/GNOME) shell =================
+function LinuxTopBar({ dark, now, windows, openApp, onActivities, onCalendar, onSystem, onSwitchOS, panel }) {
+  const active = [...windows].filter((w) => !w.min).sort((a, b) => b.z - a.z)[0]
+  return (
+    <div data-testid="linux-top-bar" className="absolute inset-x-0 top-0 z-[220] flex h-8 items-center bg-[#1d1d1d]/92 px-2 text-white shadow-[0_1px_10px_rgba(0,0,0,.35)] backdrop-blur-xl" onClick={(e) => e.stopPropagation()}>
+      <button aria-label="Activities" aria-pressed={panel === 'start'} onClick={onActivities}
+        className={`rounded-full px-3.5 py-1 text-[13px] font-semibold transition ${panel === 'start' ? 'bg-[#e95420]' : 'hover:bg-white/12'}`}>Activities</button>
+      {active && (
+        <button onClick={() => openApp(active.app)} className="ml-1 hidden items-center gap-2 rounded-full px-3 py-1 text-[13px] font-medium hover:bg-white/12 sm:flex">
+          <AppGlyph app={active.app} size={16} /> {APPS[active.app].title}
+        </button>
+      )}
+      <button aria-label="Date and time" onClick={onCalendar} className="absolute left-1/2 -translate-x-1/2 rounded-full px-3.5 py-1 text-[13px] font-semibold hover:bg-white/12">
+        {now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}&nbsp;&nbsp;{fmtTime(now)}
+      </button>
+      <span className="ml-auto flex items-center gap-1">
+        <PresencePill className="mr-1 max-[900px]:hidden" />
+        <button aria-label="Switch operating system" title="Switch operating system" onClick={onSwitchOS} className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-semibold hover:bg-white/12">
+          <Layers size={14} /> <span className="max-[900px]:hidden">Switch OS</span>
+        </button>
+        <button aria-label="System menu" title="System menu" onClick={onSystem} className="flex items-center gap-2 rounded-full px-3 py-1 hover:bg-white/12">
+          <Wifi size={15} /><Volume2 size={15} className="max-[700px]:hidden" /><BatteryMedium size={18} /><Power size={14} />
+        </button>
+      </span>
+    </div>
+  )
+}
+
+function LinuxDock({ dark, windows, openApp, onShowApps, showAppsActive, onSwitchOS }) {
+  const dockApps = ['explorer', 'edge', 'projects', 'vscode', 'terminal', 'mail', 'store', 'photos', 'copilot', 'guestbook', 'minesweeper', 'settings']
+  const label = (app) => (app === 'explorer' ? 'Files' : APPS[app].title)
+  return (
+    <div data-testid="linux-dock" onClick={(e) => e.stopPropagation()}
+      className="absolute z-[215] flex bg-[#2c001e]/72 shadow-[0_14px_44px_rgba(0,0,0,.45)] ring-1 ring-white/12 backdrop-blur-2xl max-[700px]:inset-x-2 max-[700px]:bottom-2 max-[700px]:flex-row max-[700px]:items-center max-[700px]:gap-1 max-[700px]:overflow-x-auto max-[700px]:rounded-2xl max-[700px]:px-2 max-[700px]:py-1.5 min-[701px]:bottom-0 min-[701px]:left-0 min-[701px]:top-8 min-[701px]:w-[64px] min-[701px]:flex-col min-[701px]:items-center min-[701px]:gap-1 min-[701px]:overflow-y-auto min-[701px]:px-1.5 min-[701px]:py-2 thin-scroll">
+      {dockApps.map((app) => {
+        const running = windows.some((w) => w.app === app)
+        return (
+          <span key={app} className="group relative flex shrink-0 items-center">
+            {running && <span className="absolute -left-1 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-[#e95420] max-[700px]:-bottom-0.5 max-[700px]:left-1/2 max-[700px]:top-auto max-[700px]:-translate-x-1/2" />}
+            <span className="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-10 -translate-y-1/2 whitespace-nowrap rounded-md bg-zinc-900/95 px-2.5 py-1 text-[12px] font-medium text-white opacity-0 shadow-lg transition group-hover:opacity-100 max-[700px]:hidden">{label(app)}</span>
+            <button aria-label={`Dock ${label(app)}`} title={label(app)} onClick={() => openApp(app)}
+              className={`grid h-12 w-12 place-items-center rounded-xl transition hover:bg-white/14 max-[700px]:h-11 max-[700px]:w-11 ${running ? 'bg-white/10 ring-1 ring-white/15' : ''}`}>
+              <AppGlyph app={app} size={36} />
+            </button>
+          </span>
+        )
+      })}
+      <span className="min-[701px]:mt-auto" />
+      <span className="group relative flex shrink-0 items-center">
+        <span className="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-10 -translate-y-1/2 whitespace-nowrap rounded-md bg-zinc-900/95 px-2.5 py-1 text-[12px] font-medium text-white opacity-0 shadow-lg transition group-hover:opacity-100 max-[700px]:hidden">Switch OS</span>
+        <button aria-label="Dock Switch operating system" title="Switch operating system" onClick={onSwitchOS}
+          className="grid h-12 w-12 place-items-center rounded-xl text-white transition hover:bg-white/14 max-[700px]:h-11 max-[700px]:w-11">
+          <Layers size={24} />
+        </button>
+      </span>
+      <span className="group relative flex shrink-0 items-center">
+        <span className="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-10 -translate-y-1/2 whitespace-nowrap rounded-md bg-zinc-900/95 px-2.5 py-1 text-[12px] font-medium text-white opacity-0 shadow-lg transition group-hover:opacity-100 max-[700px]:hidden">Show Applications</span>
+        <button aria-label="Show Applications" title="Show Applications" aria-pressed={showAppsActive} onClick={onShowApps}
+          className={`grid h-12 w-12 place-items-center rounded-xl text-white transition max-[700px]:h-11 max-[700px]:w-11 ${showAppsActive ? 'bg-[#e95420]' : 'hover:bg-white/14'}`}>
+          <LayoutGrid size={25} />
+        </button>
+      </span>
+    </div>
+  )
+}
+
+function Launchpad({ dark, openApp, onClose, linux = false, windows = [] }) {
   const [q, setQ] = useState('')
   const apps = Object.keys(APPS)
     .filter((app) => APPS[app].title.toLowerCase().includes(q.trim().toLowerCase()))
     .sort((a, b) => APPS[a].title.localeCompare(APPS[b].title))
   return (
-    <div data-testid="launchpad" className="anim-fade absolute inset-0 z-[218] overflow-y-auto bg-black/35 backdrop-blur-2xl thin-scroll" onClick={onClose}>
+    <div data-testid={linux ? "activities-overview" : "launchpad"} className={`anim-fade absolute inset-0 z-[218] overflow-y-auto backdrop-blur-2xl thin-scroll ${linux ? "bg-[#2c001e]/70" : "bg-black/35"}`} onClick={onClose}>
       <div className="mx-auto max-w-4xl px-6 pb-32 pt-16" onClick={(e) => e.stopPropagation()}>
         <div className={`mx-auto flex w-[min(320px,90vw)] items-center gap-2.5 rounded-full px-4 py-2 ring-1 ${dark ? 'bg-white/15 text-white ring-white/20' : 'bg-white/70 text-zinc-800 ring-black/10'}`}>
           <Search size={15} className="shrink-0 opacity-70" />
-          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Launchpad search"
+          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={linux ? "Type to search" : "Search"} aria-label={linux ? "Activities search" : "Launchpad search"}
             className="w-full bg-transparent text-center text-[14px] outline-none placeholder:opacity-70" />
         </div>
         <div className="mt-10 grid grid-cols-7 gap-x-4 gap-y-8 max-[820px]:grid-cols-5 max-[560px]:grid-cols-4">

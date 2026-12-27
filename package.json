@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "@netlify/blobs": "^11.1.15",
     "lucide-react": "^0.469.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
@@ -18,5 +19,5 @@
     "preview": "vite preview --host 0.0.0.0 --port 4177"
   },
   "type": "module",
-  "version": "1.4.0"
+  "version": "1.5.0"
 }
