@@ -9,14 +9,16 @@
     "@tailwindcss/vite": "^4.0.0",
     "@vitejs/plugin-react": "^4.3.4",
     "tailwindcss": "^4.0.0",
-    "vite": "^6.0.7"
+    "vite": "^6.0.7",
+    "esbuild": "^0.25.0"
   },
   "name": "shohrab-windows11-portfolio",
   "private": true,
   "scripts": {
     "build": "vite build",
     "dev": "vite --host 0.0.0.0 --port 5177",
-    "preview": "vite preview --host 0.0.0.0 --port 4177"
+    "preview": "vite preview --host 0.0.0.0 --port 4177",
+    "bundle:function": "esbuild netlify/functions/api.mjs --bundle --platform=node --format=esm --outfile=netlify/functions/api.bundled.mjs"
   },
   "type": "module",
   "version": "1.5.0"

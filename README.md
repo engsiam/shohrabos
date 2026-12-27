@@ -124,3 +124,6 @@ must include the `dist/` contents at the zip root plus `netlify.toml`,
 © 2026 Md. Shohrab Hossain · INFINISOFT TECHNOLOGY. Portfolio Edition v1.5.
 Windows is a trademark of Microsoft; this is an original recreation for
 portfolio purposes and is not affiliated with Microsoft.
+
+## Deploy note (manual zip)
+Bundle the function first (`npm run bundle:function`), then zip `dist/` contents at root plus `netlify.toml`, `package.json`, and `netlify/functions/api.bundled.mjs` renamed to `api.mjs`. Unbundled `@netlify/blobs` does not persist on zip deploys (verified 27 Dec 2026).
