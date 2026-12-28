@@ -14,6 +14,8 @@ import {
   Flag, Timer, QrCode, Volume1, Trophy, Apple, Printer, BarChart3, BadgeCheck,
   PenLine, Heart, Target, Pin, Rocket, Crown, Medal, Command, LogOut, MousePointerClick,
 } from 'lucide-react'
+import shohrabPhoto from './assets/shohrab.jpg'
+import qrShohrabos from './assets/qr-shohrabos.png'
 import { api, submitLead, trackRemote, useContent, AvailabilityBadge, AnnouncementBanner, PresencePill, ContactForm, BookingPanel, QuotePanel, NewsletterForm, ChatPanel, AdminPanel } from './dynamic.jsx'
 
 const LINKS = {
@@ -922,7 +924,7 @@ export default function App() {
               </div>
               <div className="mt-3 text-[clamp(17px,2.4vw,24px)] font-medium drop-shadow">{fmtLong(now)}</div>
               <div className="mt-10 flex items-center gap-3 rounded-2xl bg-black/25 px-4 py-3 text-left shadow-xl backdrop-blur-xl ring-1 ring-white/25">
-                <img src="/shohrab.jpg" alt="Md. Shohrab Hossain" className="h-11 w-11 rounded-full object-cover ring-2 ring-white/70" />
+                <img src={shohrabPhoto} alt="Md. Shohrab Hossain" className="h-11 w-11 rounded-full object-cover ring-2 ring-white/70" />
                 <div>
                   <div className="text-sm font-semibold">Md. Shohrab Hossain</div>
                   <div className="text-xs text-white/85">Full-Stack Engineer · INFINISOFT</div>
@@ -951,7 +953,7 @@ export default function App() {
             </div>
           ) : (
             <div className="anim-fade flex flex-col items-center">
-              <img src="/shohrab.jpg" alt="" className="h-36 w-36 rounded-full object-cover shadow-2xl ring-4 ring-white/50" />
+              <img src={shohrabPhoto} alt="" className="h-36 w-36 rounded-full object-cover shadow-2xl ring-4 ring-white/50" />
               <div className="mt-5 text-3xl font-semibold drop-shadow">Md. Shohrab Hossain</div>
               <div className="mt-6 flex items-center gap-3 text-white/95">
                 <svg className="spinner-ring" width="26" height="26" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="none" stroke="rgba(255,255,255,.35)" strokeWidth="5" /><path d="M45 25a20 20 0 0 0-20-20" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" /></svg>
@@ -1041,7 +1043,7 @@ export default function App() {
             <X size={14} />
           </button>
           <div className="flex items-center gap-3">
-            <img src="/shohrab.jpg" alt="" className="h-14 w-14 rounded-full object-cover ring-2 ring-white/60" />
+            <img src={shohrabPhoto} alt="" className="h-14 w-14 rounded-full object-cover ring-2 ring-white/60" />
             <div>
               <div className="font-semibold leading-tight">Md. Shohrab Hossain</div>
               <div className="text-xs text-white/85">Full-Stack Engineer · Bangladesh</div>
@@ -1351,7 +1353,7 @@ export default function App() {
         <div
           className={`panel-shadow anim-panel-right absolute bottom-[68px] right-3 z-[215] flex w-[340px] max-w-[calc(100vw-24px)] items-start gap-3 rounded-xl p-4 text-left ${dark ? 'acrylic-dark' : 'acrylic-light'}`}
         >
-          <img src="/shohrab.jpg" alt="" className="h-11 w-11 rounded-full object-cover" />
+          <img src={shohrabPhoto} alt="" className="h-11 w-11 rounded-full object-cover" />
           <span className="min-w-0">
             <span className="block text-[13.5px] font-semibold">Welcome to ShohrabOS</span>
             <span className="mt-0.5 block text-[12.5px] leading-snug opacity-75">Tip: switch between Windows, macOS and Linux anytime — same portfolio, three operating systems.</span>
@@ -2001,7 +2003,7 @@ function StartMenu({ dark, openApp, onSearch, onPower, isFullscreen, onFullscree
       </div>
       <div data-testid="start-footer" className={`flex flex-wrap items-center gap-x-2 gap-y-1 px-6 py-3 max-[700px]:px-4 ${dark ? 'bg-black/25' : 'bg-black/[.045]'}`}>
         <button onClick={() => openApp('about')} className={`flex min-w-0 flex-1 basis-[150px] items-center gap-2.5 rounded-md px-2 py-1 text-left ${dark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}>
-          <img src="/shohrab.jpg" alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
+          <img src={shohrabPhoto} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
           <span className="truncate text-[13px] font-medium">Md. Shohrab Hossain</span>
         </button>
         <div className="relative ml-auto flex shrink-0 flex-wrap items-center justify-end gap-0.5">
@@ -2122,7 +2124,7 @@ function WidgetsPanel({ dark, now, openApp }) {
         </button>
         <button onClick={() => openApp('about')} className={`${card} text-left`}>
           <div className="flex items-center gap-3">
-            <img src="/shohrab.jpg" alt="" className="h-12 w-12 rounded-full object-cover" />
+            <img src={shohrabPhoto} alt="" className="h-12 w-12 rounded-full object-cover" />
             <div><div className="font-semibold leading-tight">Shohrab Hossain</div><div className="text-xs opacity-65">Full-Stack Engineer</div></div>
           </div>
           <div className="mt-4 grid grid-cols-3 gap-2 text-center">
@@ -2334,7 +2336,7 @@ function AboutApp({ dark, openApp, copyWithToast }) {
   return (
     <div className="p-6 max-[700px]:p-4">
       <div className="flex flex-wrap items-center gap-5">
-        <img src="/shohrab.jpg" alt="Md. Shohrab Hossain" className="h-28 w-28 rounded-2xl object-cover shadow-lg ring-1 ring-black/10" />
+        <img src={shohrabPhoto} alt="Md. Shohrab Hossain" className="h-28 w-28 rounded-2xl object-cover shadow-lg ring-1 ring-black/10" />
         <div className="min-w-[240px] flex-1">
           <div className="flex items-center gap-2 text-[12px] font-medium uppercase tracking-wider text-[var(--accent)]"><span className={`h-2 w-2 rounded-full ${dynContent.availability === 'available' ? 'bg-emerald-500' : 'bg-amber-500'}`} /> {dynContent.availability === 'available' ? 'Available for work' : 'Currently booked'}</div>
           <div className="mt-2"><AvailabilityBadge dark={dark} /></div>
@@ -2380,7 +2382,7 @@ function AboutApp({ dark, openApp, copyWithToast }) {
           <a href={LINKS.github} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-[12.5px] font-medium text-[var(--accent)]">Open GitHub profile <ExternalLink size={13} /></a>
         </Card>
         <Card dark={dark} className="flex flex-col items-center p-4">
-          <img src="/qr-shohrabos.png" alt="QR code for shohrabos.netlify.app" width="148" height="148" className="rounded-lg bg-white p-1 ring-1 ring-black/10" />
+          <img src={qrShohrabos} alt="QR code for shohrabos.netlify.app" width="148" height="148" className="rounded-lg bg-white p-1 ring-1 ring-black/10" />
           <span className="mt-2 flex items-center gap-1.5 text-[11.5px] opacity-65"><QrCode size={13} /> Scan to open this desktop</span>
         </Card>
       </div>
@@ -2547,7 +2549,7 @@ function ExplorerApp({ dark, openApp }) {
               </div>
             ) : folder === 'Pictures' ? (
               <button onDoubleClick={() => openApp('photos')} onClick={() => window.innerWidth < 700 && openApp('photos')} className="flex flex-col items-center gap-3 py-4">
-                <img src="/shohrab.jpg" alt="Shohrab" className="w-64 rounded-lg shadow-lg" />
+                <img src={shohrabPhoto} alt="Shohrab" className="w-64 rounded-lg shadow-lg" />
                 <span className="text-[13px] opacity-70">shohrab-profile.jpg — double-click to open Photos</span>
               </button>
             ) : folder === 'Downloads' ? (
@@ -3016,7 +3018,7 @@ function EdgeApp({ dark, openApp }) {
           <div className={`min-h-full ${dark ? 'bg-[#0d1117] text-zinc-100' : 'bg-white text-zinc-900'}`}>
             <div className="mx-auto max-w-3xl px-6 py-10">
               <div className="flex items-center gap-5">
-                <img src="/shohrab.jpg" alt="" className="h-24 w-24 rounded-full object-cover ring-2 ring-zinc-300" />
+                <img src={shohrabPhoto} alt="" className="h-24 w-24 rounded-full object-cover ring-2 ring-zinc-300" />
                 <div>
                   <h2 className="text-[26px] font-bold leading-tight">Md. Shohrab Hossain</h2>
                   <p className="opacity-60">engsiam · Full-Stack Engineer · INFINISOFT</p>
@@ -3042,7 +3044,7 @@ function EdgeApp({ dark, openApp }) {
               <div className={`overflow-hidden rounded-xl shadow ${dark ? 'bg-[#24292f]' : 'bg-white'}`}>
                 <div className="h-24 bg-gradient-to-r from-[#0a66c2] to-[#004182]" />
                 <div className="px-6 pb-6">
-                  <img src="/shohrab.jpg" alt="" className="-mt-12 h-24 w-24 rounded-full object-cover ring-4 ring-white" />
+                  <img src={shohrabPhoto} alt="" className="-mt-12 h-24 w-24 rounded-full object-cover ring-4 ring-white" />
                   <h2 className="mt-3 text-[24px] font-bold">Md. Shohrab Hossain</h2>
                   <p className="text-[14px] opacity-80">Full-Stack Engineer at INFINISOFT TECHNOLOGY · Next.js · React · Node.js</p>
                   <p className="mt-1 text-[13px] opacity-60">Bangladesh · Contact info</p>
@@ -3412,7 +3414,7 @@ function MailApp({ dark, openApp, payload }) {
     <div className="flex h-full min-h-[460px]">
       <aside className={`w-[230px] shrink-0 border-r p-4 max-[700px]:hidden ${dark ? 'border-white/10 bg-white/[.03]' : 'border-black/[.07] bg-black/[.02]'}`}>
         <div className="flex items-center gap-3">
-          <img src="/shohrab.jpg" alt="" className="h-11 w-11 rounded-full object-cover" />
+          <img src={shohrabPhoto} alt="" className="h-11 w-11 rounded-full object-cover" />
           <div className="min-w-0">
             <div className="truncate text-[13.5px] font-semibold">Shohrab Hossain</div>
             <div className="truncate text-[11.5px] opacity-60">{LINKS.email}</div>
@@ -3534,7 +3536,7 @@ function ResumeApp({ dark }) {
       </div>
       <div className="mx-auto max-w-[680px] rounded-sm bg-white p-9 text-zinc-900 shadow-xl max-[700px]:p-6">
         <div className="flex items-center gap-5 border-b-2 border-[var(--accent)] pb-5">
-          <img src="/shohrab.jpg" alt="" className="h-20 w-20 rounded-full object-cover" />
+          <img src={shohrabPhoto} alt="" className="h-20 w-20 rounded-full object-cover" />
           <div>
             <h2 className="text-[26px] font-bold leading-tight">Md. Shohrab Hossain</h2>
             <p className="text-[14px] text-[var(--accent)]">Full-Stack Engineer · INFINISOFT TECHNOLOGY</p>
@@ -3594,7 +3596,7 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
     <div className="flex h-full min-h-[480px]">
       <aside className={`w-[240px] shrink-0 border-r p-4 max-[700px]:hidden ${dark ? 'border-white/10 bg-white/[.03]' : 'border-black/[.07] bg-black/[.02]'}`}>
         <div className="flex items-center gap-3 px-1">
-          <img src="/shohrab.jpg" alt="" className="h-12 w-12 rounded-full object-cover" />
+          <img src={shohrabPhoto} alt="" className="h-12 w-12 rounded-full object-cover" />
           <div>
             <div className="text-[14px] font-semibold leading-tight">Shohrab Hossain</div>
             <div className="text-[11.5px] opacity-60">INFINISOFT TECHNOLOGY</div>
@@ -3626,7 +3628,7 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
           <>
             <SectionTitle sub="Recommended settings and quick actions.">Home</SectionTitle>
             <Card dark={dark} className="flex flex-wrap items-center gap-5 p-6">
-              <img src="/shohrab.jpg" alt="" className="h-20 w-20 rounded-full object-cover" />
+              <img src={shohrabPhoto} alt="" className="h-20 w-20 rounded-full object-cover" />
               <div className="min-w-[220px] flex-1">
                 <div className="text-[20px] font-semibold">Md. Shohrab Hossain</div>
                 <div className="text-[13px] opacity-65">INFINISOFT TECHNOLOGY · {LINKS.email}</div>
@@ -3703,7 +3705,7 @@ function SettingsApp({ dark, payload, openApp, theme, themePref, setThemePref, s
           <>
             <SectionTitle sub="Your info and sign-in options.">Accounts</SectionTitle>
             <Card dark={dark} className="flex flex-wrap items-center gap-5 p-6">
-              <img src="/shohrab.jpg" alt="" className="h-20 w-20 rounded-full object-cover" />
+              <img src={shohrabPhoto} alt="" className="h-20 w-20 rounded-full object-cover" />
               <div>
                 <div className="text-[19px] font-semibold">Md. Shohrab Hossain</div>
                 <div className="text-[13px] opacity-65">{LINKS.email}</div>
@@ -4148,7 +4150,7 @@ function CopilotApp({ dark, openApp, payload }) {
       <div ref={scrollRef} className="thin-scroll mx-auto w-full max-w-2xl flex-1 space-y-4 overflow-auto px-6 py-6">
         {messages.map((m, i) => (
           <div key={i} className={`flex gap-3 ${m.from === 'user' ? 'flex-row-reverse' : ''}`}>
-            {m.from === 'bot' ? <AppGlyph app="copilot" size={30} /> : <img src="/shohrab.jpg" alt="" className="h-[30px] w-[30px] rounded-full object-cover" />}
+            {m.from === 'bot' ? <AppGlyph app="copilot" size={30} /> : <img src={shohrabPhoto} alt="" className="h-[30px] w-[30px] rounded-full object-cover" />}
             <div className={`max-w-[80%] rounded-2xl px-4 py-3 text-[14px] leading-relaxed ${m.from === 'user' ? 'rounded-tr-md bg-[var(--accent)] text-white' : dark ? 'rounded-tl-md bg-white/10' : 'rounded-tl-md bg-white shadow-sm ring-1 ring-black/[.06]'}`}>
               <span className="whitespace-pre-wrap">{m.text}</span>
               {m.action && APPS[m.action] && (
@@ -4212,7 +4214,7 @@ function CalculatorApp({ dark }) {
   return (
     <div className="flex h-full min-h-[480px] flex-col p-4">
       <div className="flex items-center gap-2.5 px-1 pt-1">
-        <img src="/shohrab.jpg" alt="Md. Shohrab Hossain" className="h-9 w-9 rounded-full object-cover ring-2 ring-[var(--accent)]/50" />
+        <img src={shohrabPhoto} alt="Md. Shohrab Hossain" className="h-9 w-9 rounded-full object-cover ring-2 ring-[var(--accent)]/50" />
         <span className="leading-tight">
           <span className="block text-[13px] font-semibold">Standard</span>
           <span className="block text-[11px] opacity-60">ShohrabOS Calculator · INFINISOFT</span>
@@ -4394,7 +4396,7 @@ function PhotosApp({ dark }) {
           {items.map((item) => (
             <button key={item.name} onClick={() => setSelected(item)} className={`overflow-hidden rounded-lg ring-2 transition ${selected.name === item.name ? 'ring-[var(--accent)]' : 'ring-transparent hover:ring-black/20'}`}>
               {item.kind === 'photo'
-                ? <img src="/shohrab.jpg" alt="" className="aspect-square w-full object-cover" />
+                ? <img src={shohrabPhoto} alt="" className="aspect-square w-full object-cover" />
                 : <span className={`grid aspect-square w-full place-items-center bg-gradient-to-br ${item.project.color} text-white`}><Briefcase size={26} /></span>}
             </button>
           ))}
@@ -4438,7 +4440,7 @@ function PhotosApp({ dark }) {
             <ArrowRight size={17} />
           </button>
           {selected.kind === 'photo'
-            ? <img src="/shohrab.jpg" alt="Md. Shohrab Hossain" className="max-h-[460px] rounded-lg shadow-2xl transition-transform" style={{ transform: `scale(${zoom})` }} />
+            ? <img src={shohrabPhoto} alt="Md. Shohrab Hossain" className="max-h-[460px] rounded-lg shadow-2xl transition-transform" style={{ transform: `scale(${zoom})` }} />
             : (
               <div className={`grid aspect-[16/10] w-full max-w-[640px] place-items-center rounded-lg bg-gradient-to-br ${selected.project.color} p-8 text-center text-white shadow-2xl`}>
                 <div>
@@ -4453,7 +4455,7 @@ function PhotosApp({ dark }) {
           {items.map((item) => (
             <button key={item.name} onClick={() => setSelected(item)} className={`shrink-0 overflow-hidden rounded-md ring-2 ${selected.name === item.name ? 'ring-[var(--accent)]' : 'ring-transparent'}`}>
               {item.kind === 'photo'
-                ? <img src="/shohrab.jpg" alt="" className="h-14 w-14 object-cover" />
+                ? <img src={shohrabPhoto} alt="" className="h-14 w-14 object-cover" />
                 : <span className={`grid h-14 w-14 place-items-center bg-gradient-to-br ${item.project.color} text-white`}><Briefcase size={20} /></span>}
             </button>
           ))}
@@ -4796,7 +4798,7 @@ function RecruiterMode({ dark, onToggleTheme, onEnterOS, copyWithToast }) {
           </div>
           <div className="relative mx-auto w-full max-w-[340px]">
             <div className="absolute -inset-3 rounded-[32px] bg-gradient-to-br from-pink-500 to-purple-600 opacity-30 blur-2xl" aria-hidden="true" />
-            <img src="/shohrab.jpg" alt="Md. Shohrab Hossain" className="relative aspect-[4/5] w-full rounded-[28px] object-cover shadow-2xl ring-1 ring-black/10" />
+            <img src={shohrabPhoto} alt="Md. Shohrab Hossain" className="relative aspect-[4/5] w-full rounded-[28px] object-cover shadow-2xl ring-1 ring-black/10" />
             <div className={`absolute -bottom-5 left-1/2 flex w-[92%] -translate-x-1/2 items-center gap-3 rounded-2xl px-4 py-3 ring-1 backdrop-blur-xl ${dark ? 'bg-zinc-900/85 ring-white/12' : 'bg-white/90 ring-black/[.07] shadow-xl'}`}>
               <BadgeCheck size={22} className="shrink-0 text-pink-500" />
               <span className="text-[12.5px] leading-snug"><b>Full-Stack Engineer</b><br /><span className={muted}>Next.js · React · Node · Rust</span></span>
@@ -4923,7 +4925,7 @@ function RecruiterMode({ dark, onToggleTheme, onEnterOS, copyWithToast }) {
               <BookingPanel dark={dark} />
             </div>
             <div className="mt-6 flex items-center gap-4">
-              <img src="/qr-shohrabos.png" alt="QR code for shohrabos.netlify.app" width="104" height="104" className="rounded-xl bg-white p-1 ring-1 ring-black/10" />
+              <img src={qrShohrabos} alt="QR code for shohrabos.netlify.app" width="104" height="104" className="rounded-xl bg-white p-1 ring-1 ring-black/10" />
               <p className={`text-[12.5px] leading-relaxed ${muted}`}><QrCode size={14} className="mb-1" /><br />Scan to open the full ShohrabOS desktop on your phone.</p>
             </div>
           </div>
